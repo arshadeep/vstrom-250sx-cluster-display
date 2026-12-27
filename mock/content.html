@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chill Bro content kit</title>
+<meta name="claude:search" content="A content kit for a short video about a home-made motorcycle cluster app: a seven-shot reel storyboard with drawn LCD frames, voiceover, captions to copy, a fair comparison with the official Suzuki Ride Connect app, and answers for the comments. Dark violet page with lavender LCD screens. Also: reel script, shot list, build story.">
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700&family=Saira:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#211d2e;--deep:#15121f;--ink:#efecff;--soft:#bdb6d8;--lcd:#bcb6fa;--red:#f0573a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Saira,system-ui,sans-serif;overflow-x:clip}
+.in{max-width:1240px;margin:auto;padding:clamp(28px,4vw,60px) max(16px,4vw)}
+h1,h2,h3{font-family:"Saira Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(36px,6vw,52px)}h2{font-size:34px}h3{font-size:24px}
+p{margin:10px 0 0;max-width:66ch}
+svg{display:block;width:100%;height:auto}
+.lit{background:var(--lcd);color:#17132a}.deep{background:var(--deep)}
+#hero{max-width:900px;margin:18px 0 6px}
+button{font:600 16px/1.1 Saira,system-ui,sans-serif;min-height:44px;padding:8px 16px;border:2px solid currentColor;background:none;color:inherit;border-radius:6px;cursor:pointer}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.head{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:end}
+#shots{list-style:none;margin:26px 0 0;padding:0;display:grid;gap:30px}
+#shots li{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:8px 32px;align-items:center}
+#shots svg{border-radius:6px}
+#shots b{color:var(--red);font-size:18px}
+#shots .say{font-size:20px;line-height:1.4;margin-top:4px}
+#shots .do{color:var(--soft)}
+@media(max-width:640px){#shots li{grid-template-columns:minmax(0,1fr)}}
+.vs{display:grid;margin-top:22px}
+.vs div{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,4fr) minmax(0,5fr);gap:6px 28px;padding:14px 0;border-top:2px solid #17132a}
+.vs div:first-child{border:0;font-weight:600}
+.vs h3{font-size:22px}
+@media(max-width:640px){.vs div{grid-template-columns:minmax(0,1fr)}.vs div:first-child{display:none}.vs span::before{content:attr(data-l) ": ";font-weight:600}}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:32px 56px}
+.copy{white-space:pre-line;margin:12px 0 14px}
+dl{margin:14px 0 0}dt{font-weight:600;margin-top:14px}dd{margin:2px 0 0;max-width:66ch}
+ul,ol.s{margin:12px 0 0;padding-left:1.1em}li{margin:8px 0}#shots li{margin:0}
+a{color:inherit}
+</style>
+</head>
+<body>
+<div class="in">
+<h1>My bike thinks Chill Bro is calling</h1>
+<svg id="hero" viewBox="342 198 1210 664" role="img" aria-label="Motorcycle screen reading CALLER, CHILL BRO at 46 km/h"></svg>
+<p><strong>Why it says CALLER:</strong> the cluster can’t show a free message. The longest clean line we found belongs to its incoming-call screen, so the app “calls” the bike with the name CHILL BRO. The bike adds the word CALLER by itself.</p>
+</div>
+<div class="deep"><div class="in">
+<div class="head"><h2>The reel, about 45 seconds</h2><button data-copy="script">Copy the voiceover</button></div>
+<ol id="shots"></ol>
+</div></div>
+<div class="lit"><div class="in">
+<h2>Suzuki’s app and ours</h2>
+<p>Suzuki already does navigation, arrival time and call alerts, so don’t claim those. What’s ours is where they come from and how it talks.</p>
+<div class="vs" id="vs"></div>
+<p><strong>What Suzuki’s app does better:</strong> it’s official, it also works on iPhone, it remembers where you parked, and call and message alerts work out of the box. Ours is a home-made Android app, tried on one bike.</p>
+</div></div>
+<div class="in two">
+<div><h2>What went wrong, and the fix</h2><ol class="s">
+<li><strong>A “!” in place of the arrow.</strong> The app didn’t recognise Google’s destination pin, so it sent the “blank” icon. This cluster most likely draws that as an exclamation mark. It now recognises the destination.</li>
+<li><strong>Silent at 46 on a 40 road.</strong> A reminder 35 seconds earlier had muted it for a full minute. It can now speak again after 15 seconds.</li>
+<li><strong>Late reminders.</strong> The speedometer reads about 11% above GPS, on all 7 logged rides. Limits now follow the speedometer.</li>
+<li><strong>Cramped words.</strong> CHILL was squeezed into the clock as CH:ILL. It now uses the call screen.</li>
+</ol></div>
+<div><h2>Before you post</h2><ul>
+<li><strong>Film shots 1, 6 and 7 after the parked test works.</strong> The call-screen version hasn’t been seen on the bike yet. The frames here are drawings.</li>
+<li>Use a fixed camera mount, not a hand-held phone.</li>
+<li>Crop out map screens and place names near home, and other people’s number plates.</li>
+<li>Say it’s unofficial and not connected to Suzuki.</li>
+<li>Credit StromX, the open-source project behind the message format.</li>
+</ul></div>
+</div>
+<div class="deep"><div class="in two">
+<div><h2>Caption</h2><p class="copy" id="cap">My bike thinks someone called “Chill Bro” is ringing me. 📞🏍️
+
+The V-Strom SX cluster can’t show custom messages. But it can show who’s calling. So I built an Android app that rings the bike when I’m too fast for the road.
+
+✅ Google Maps turns on the stock cluster
+✅ A speed limit for each kind of road
+✅ ITS DONE BRO when I arrive
+✅ Nothing on the bike modified
+
+Unofficial project, not connected to Suzuki. Built on the open-source work of StromX.
+
+What should my bike say next? 12 letters max 👇
+
+#VStromSX #SuzukiVStrom #MotoTech #BikersOfIndia #AndroidDev</p><button data-copy="cap">Copy the caption</button></div>
+<div><h2>Other openings</h2><ul id="hooks"></ul><button data-copy="hooks">Copy the openings</button></div>
+<div><h2>Answers for the comments</h2><dl>
+<dt>Did you modify the bike?</dt><dd>No. It’s only an app talking to the stock cluster over Bluetooth.</dd>
+<dt>Will it work on my bike?</dt><dd>I’ve only tried it on my V-Strom SX. Other Suzuki clusters use similar messages, but I haven’t tested them.</dd>
+<dt>iPhone?</dt><dd>No, Android 13 or newer.</dd>
+<dt>Can both apps run together?</dt><dd>No. The bike talks to one app at a time.</dd>
+<dt>How does it know the limit?</dt><dd>It looks up the kind of road on OpenStreetMap and uses limits I chose. They aren’t official speed limits.</dd>
+</dl></div>
+<div><h2>Where the facts come from</h2><ul>
+<li>Suzuki’s features: the <a href="https://www.suzukimotorcycle.co.in/brochure/V-STROM_SX_FEB-25.pdf">V-Strom SX brochure</a> and the <a href="https://apps.apple.com/in/app/id1555025019">App Store page</a>.</li>
+<li>Suzuki’s app navigating with Mappls and only inside its own app: <a href="https://github.com/th4rv4/Zuki_Nav">Zuki Nav</a>, another unofficial app.</li>
+<li>The CALLER label: rider photos described in <a href="https://github.com/pushplekh/redline-suzuki-ride-connect-google-maps">REDLINE</a>, from a different Suzuki.</li>
+<li>Everything about our rides: this bike’s own logs and video, 24 and 25 December 2026.</li>
+</ul></div>
+</div></div>
+<script>
+{
+const $=i=>document.getElementById(i),ON='#4b4570',DK='#393360',MID='#8d86ae',GH='rgba(60,50,110,.045)';
+const S={a:[4,0,30,0],b:[34,3,34,23],c:[34,27,34,47],d:[4,50,30,50],e:[0,27,0,47],f:[0,3,0,23],g:[4,25,15,25],G:[19,25,30,25],h:[5,5,14,21],i:[17,4,17,22],j:[29,5,20,21],k:[14,29,5,45],l:[17,28,17,46],m:[20,29,29,45]};
+const CH={A:'abcefgG',B:'abcdilG',C:'adef',D:'abcdil',E:'adefgG',F:'aefgG',G:'acdefG',H:'bcefgG',I:'adil',J:'bcde',K:'efgjm',L:'def',M:'bcefhj',N:'bcefhm',O:'abcdef',P:'abefgG',Q:'abcdefm',R:'abefgGm',S:'acdfgG',T:'ail',U:'bcdef',V:'efkj',W:'bcefkm',X:'hjkm',Y:'hjl',Z:'adjk',0:'abcdef',1:'bc',2:'abdegG',3:'abcdG',4:'bcfgG',5:'acdfgG',6:'acdefgG',7:'abcf',8:'abcdefgG',9:'abcdfgG','-':'gG',':':'il','*':'hjkmgG',m:'celgG'};
+const D7={0:'abcdef',1:'bc',2:'abged',3:'abgcd',4:'fgbc',5:'afgcd',6:'afgedc',7:'abc',8:'abcdefg',9:'abcdfg',N:'efabc'};
+const line=(x1,y1,x2,y2,on)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${on?ON:GH}" stroke-width="4"/>`;
+const cell=(c,x,y)=>`<g transform="translate(${x} ${y}) scale(1.1 1.14)">`+Object.entries(S).map(([k,p])=>line(...p,(CH[c]||'').includes(k))).join('')+(c=='.'?`<rect x="14" y="44" width="7" height="7" fill="${ON}"/>`:'')+'</g>';
+const row=(t,x,y)=>[...t.padEnd(12).slice(0,12)].map((c,i)=>cell(c,x+i*49.5,y)).join('');
+function d7(ch,x,y,w,h,t,sk,col){
+ const k=D7[ch]||'',m=h/2,q=t/2,e=t*.06,P={
+  a:`${e},0 ${w-e},0 ${w-t-e},${t} ${t+e},${t}`,d:`${e},${h} ${w-e},${h} ${w-t-e},${h-t} ${t+e},${h-t}`,g:`${q+e},${m} ${t+e},${m-q} ${w-t-e},${m-q} ${w-q-e},${m} ${w-t-e},${m+q} ${t+e},${m+q}`,
+  f:`0,${e} ${t},${t+e} ${t},${m-q-e} ${q},${m-e} 0,${m-e}`,e:`0,${h-e} ${t},${h-t-e} ${t},${m+q+e} ${q},${m+e} 0,${m+e}`,
+  b:`${w},${e} ${w-t},${t+e} ${w-t},${m-q-e} ${w-q},${m-e} ${w},${m-e}`,c:`${w},${h-e} ${w-t},${h-t-e} ${w-t},${m+q+e} ${w-q},${m+e} ${w},${m+e}`};
+ return `<g transform="translate(${x} ${y}) skewX(${sk})">`+Object.entries(P).map(([s,p])=>`<polygon points="${p}" fill="${k.includes(s)?col:GH}"/>`).join('')+'</g>';
+}
+const num=(s,x,y,w,h,t,p,sk,c)=>[...s].map((d,i)=>d7(d,x+i*p,y,w,h,t,sk,c)).join('');
+const T=(x,y,s,t,f,e='')=>`<text x="${x}" y="${y}" font-size="${s}" font-family="Saira Condensed,Arial Narrow,sans-serif" font-weight="700" fill="${f}" ${e}>${t}</text>`;
+const IC={right:'M465 625V430Q465 408 487 408H556V350L634 430 556 510V462H515V625Z',left:'M634 625V430Q634 408 612 408H543V350L465 430 543 510V462H584V625Z',
+ flag:'M478 350H490V625H478ZM490 356H625V470H490Z'};
+const H='M947 34C1180 34 1360 44 1470 74 1640 122 1790 184 1870 232 1902 252 1908 274 1905 306L1838 800C1834 826 1822 840 1796 852 1690 904 1520 984 1420 1008 1290 1036 1120 1044 947 1044S604 1036 474 1008C374 984 204 904 98 852 72 840 60 826 56 800L-11 306C-14 274-8 252 24 232 104 184 254 122 424 74 534 44 714 34 947 34Z';
+const rx=v=>v<1?697+33*v:730+65.6*(v-1);
+function draw(s,id,crop){
+ const it='font-style="italic"',r=rx(s.rpm);let o='';
+ o+=`<defs><linearGradient id="b${id}" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#c3bcfb"/><stop offset="1" stop-color="#afa9f8"/></linearGradient><linearGradient id="h${id}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#3a3744"/><stop offset=".12" stop-color="#17151d"/><stop offset="1" stop-color="#0e0c13"/></linearGradient></defs>`;
+ o+=`<path d="${H}" fill="url(#h${id})" stroke="#08070b" stroke-width="12"/><path d="${H}" fill="#0c0a11" stroke="#2f2c3a" stroke-width="3" transform="translate(947 539) scale(.965 .93) translate(-947 -539)"/>`;
+ o+=`<path d="M46 310 168 368Q182 376 182 392V732Q182 748 168 756L84 798Q72 640 46 310Z" fill="#1b1922" stroke="#3b3847" stroke-width="4"/><path d="M76 404 146 440V474H82ZM86 640H156V668L92 704Z" fill="#2d2a37"/>`+T(97,288,36,'SEL','#c9c5d6')+T(112,832,36,'MODE','#c9c5d6');
+ o+=`<path d="M258 492H318Q352 492 352 526V586Q352 620 318 620H258A56 64 0 0 1 258 492Z" fill="none" stroke="#c9c5d6" stroke-width="5"/>`+(s.lamp?'<circle cx="260" cy="556" r="60" fill="#fff" opacity=".2"/>':'')+`<circle cx="260" cy="556" r="30" fill="${s.lamp?'#fff':'#2d2a37'}"/>`+T(306,590,70,'i','#d8d4e4');
+ o+=`<path d="M1700 404 1742 468H1658Z" fill="#1e4a30"/>`+T(1700,460,44,'!','#0c0a11','text-anchor="middle"')+(s.gear=='N'?'<circle cx="1700" cy="580" r="62" fill="#19d05b" opacity=".22"/>':'')+T(1700,608,82,'N',s.gear=='N'?'#54f58d':'#1d2a24','text-anchor="middle"')+`<rect x="1650" y="690" width="100" height="62" rx="24" fill="${s.engine?'#ffb01f':'#2b251c'}"/>`;
+ o+=`<rect x="342" y="198" width="1210" height="664" rx="8" fill="#050408"/><rect x="350" y="206" width="1194" height="648" rx="4" fill="url(#b${id})"/><path d="M362 288H1534" stroke="${ON}" stroke-width="2.5"/>`;
+ o+=[0,1,2].map(i=>`<rect x="${378+i*9}" y="${262-i*8}" width="5" height="${8+i*8}" fill="${ON}"/>`).join('')+`<path d="M430 236 452 260 442 270V226L452 236 430 260" fill="none" stroke="${ON}" stroke-width="3.500"/><rect x="468" y="228" width="60" height="40" rx="4" fill="none" stroke="${ON}" stroke-width="3.500"/><path d="M533 240V256" stroke="${ON}" stroke-width="5"/>`+[0,1,2].map(i=>`<rect x="${475+i*13}" y="234" width="9" height="28" fill="#8a4f86"/>`).join('')+`<path d="M566 226 552 270M552 240 566 252" stroke="${ON}" stroke-width="5"/>`;
+ const [ch,cm]=s.clock.split(':');
+ o+=num(ch.padStart(2),822,216,36,58,7,45,-3,ON)+num(cm,920,216,36,58,7,45,-3,ON)+`<path d="M909 234V242M907 254V262" stroke="${ON}" stroke-width="6"/>`;
+ o+=`<path d="M1138 226H1164V268H1138ZM1134 270H1168M1142 234H1160V246H1142ZM1166 234 1178 244V262H1170V248" fill="none" stroke="${ON}" stroke-width="3.500"/>`+[0,1,2,3,4,5].map(i=>{const x=1206+i*54;return i<s.fuel?`<path d="M${x} 216H${x+44}L${x+30} 274H${x-14}Z" fill="${DK}"/>`:`<path d="M${x-14} 275H${x+26}" stroke="${ON}" stroke-width="3"/>`}).join('')+T(1206,260,34,'E','#bcb6fa',it);
+ o+=[0,1,2,3,4,5,6,7,8,9,10,11,12].map(i=>T(rx(i),336,30,i,ON,it+' text-anchor="middle"')).join('');
+ o+=`<path d="M690 350H1440" stroke="${ON}" stroke-width="2"/><path d="M1310 357H1440" stroke="${DK}" stroke-width="8" stroke-dasharray="54 10"/><path d="M${rx(0)-8} 366H${r-8}L${r-24} 436H${rx(0)-24}Z" fill="${DK}"/>`;
+ for(let i=0;i<12;i++)o+=`<path d="M${rx(i)-8} 366L${rx(i)-24} 436" stroke="${ON}" stroke-width="2"/>`;
+ o+=`<path d="M672 439H1534" stroke="${ON}" stroke-width="4"/><path d="M1334 441H1544V472H1326Z" fill="${DK}"/>`+T(1342,466,29,'×1000r/min','#bcb6fa',it);
+ o+=num(String(s.speed).padStart(2),842,468,164,170,38,190,-12,DK)+T(1226,640,38,'km/h',ON,it)+(s.gear=='N'?`<path d="M1388 580 1406 508H1432L1468 548 1478 508H1502L1484 580H1460L1422 538 1412 580Z" fill="${DK}"/>`:d7(s.gear,1392,508,104,72,20,-13,DK))+`<path d="M1344 614H1544V644H1336Z" fill="${DK}"/>`+T(1356,640,32,'GEAR','#bcb6fa',it);
+ o+=`<path d="M388 352H426V360H396V370H436V604H400V616H440V624H404L388 604Z" fill="${MID}" opacity=".8"/>`;
+ if(s.icon)o+=`<path d="${IC[s.icon]}" fill="${MID}"/>`;
+ if(s.icon=='flag')for(let i=0;i<15;i++)if(i%2)o+=`<rect x="${490+i%5*27}" y="${356+(i/5|0)*38}" width="27" height="38" fill="#bcb6fa"/>`;
+ o+=row(s.r1,440,672)+row(s.r2,440,746)+num(s.odo,1050,702,36,62,8,50,-3,ON)+T(1354,768,34,'km',ON,it);
+ o+=T(947,944,58,'SUZUKI','#d8d4e4','text-anchor="middle" letter-spacing="2"');
+ $(id).innerHTML=o;
+}
+
+const base={clock:'7:55',fuel:3,odo:'008336',gear:'3',rpm:3,speed:39,icon:'left',r1:' 190m ETA',r2:' 8:08Pm3.7Km'};
+const call=w=>({icon:'',r1:'CALLER',r2:w});
+const SH=[
+ ['0 to 5 s',{speed:46,rpm:3.4,...call('CHILL BRO')},'When I ride too fast, my bike gets a phone call. From Chill Bro.','Close-up of the cluster. Hold on the words for a full second.'],
+ ['5 to 13 s',{gear:'2',speed:21,rpm:2.2},'Suzuki’s app already does navigation, call alerts and a speed alert. But you navigate inside their app, and set one speed limit for every road.','Show the cluster with a normal arrow. Text on screen: “What you get from Suzuki”.'],
+ ['13 to 20 s',{speed:0,rpm:1.4,gear:'N',clock:'12:50',icon:'right',odo:'008280',r1:' 800m ETA',r2:'12:57Am   *m'},'I use Google Maps. So I built an app that sends those turns to the stock cluster. No wires, nothing modified.','Your 24 December photo of the first arrow. Text on screen: “First try”.'],
+ ['20 to 26 s',{speed:46,rpm:3.4,r2:'CH:ILLm3.7Km'},'Then I tried making it talk. It squeezed “chill” into the clock.','Show this drawing, since the video didn’t catch the real one. Label it “recreated”.'],
+ ['26 to 33 s',{speed:46,rpm:3.4,r1:' 210m ETA',r2:' 8:08Pm3.8Km'},'And here I’m doing 46 on a 40 road, and it says nothing. The logs showed why: it had muted itself for a minute.','Your real 7:55 pm clip, from second 13 to 20. Circle the 46.'],
+ ['33 to 40 s',{speed:46,rpm:3.4,...call('CHILL BRO')},'The fix? The only line with room is the caller’s name. So now the app rings my bike.','The parked test on the real cluster: arrow, words, arrow.'],
+ ['40 to 45 s',{speed:0,rpm:1.4,gear:'N',clock:'8:16',...call('ITS DONE BRO')},'And when I arrive? It’s done, bro.','End on the real cluster. Text on screen: “What should it say next? 12 letters.”']
+];
+const pick=s=>({...base,...s});
+draw(pick(SH[0][1]),'hero');
+$('shots').innerHTML=SH.map((s,i)=>`<li><svg id="q${i}" viewBox="342 198 1210 664" role="img" aria-label="Cluster frame: ${s[1].r2||'left arrow'}"></svg><div><b>Shot ${i+1}, ${s[0]}</b><p class="say">“${s[2]}”</p><p class="do">${s[3]}</p></div></li>`).join('');
+SH.forEach((s,i)=>draw(pick(s[1]),'q'+i));
+const VS=[
+ ['','Suzuki Ride Connect','Our app'],
+ ['Directions','Navigation inside its own app','Whatever you start in Google Maps'],
+ ['Speed alert','One limit that you set','A limit per kind of road, from 25 in narrow lanes to 100 on highways, plus stop-and-go traffic'],
+ ['Its words','The cluster’s own messages, such as DESTINATION REACHED','CHILL BRO and ITS DONE BRO'],
+ ['Bumps','Not listed by Suzuki','Remembers bumps you hit on two rides, and warns you on the next'],
+ ['Fuel','Fuel stations to navigate to','Estimates the kilometres left from the fuel bars']
+];
+$('vs').innerHTML=VS.map(r=>`<div><h3>${r[0]}</h3><span data-l="Suzuki">${r[1]}</span><span data-l="Ours">${r[2]}</span></div>`).join('');
+const HK=['“Why does my bike say CALLER? Because Chill Bro is calling.”','“I got tired of my bike saying nothing at 46. So I gave it a phone number.”','“12 letters. That’s all my bike can say. I chose CHILL BRO.”','“Your bike says DESTINATION REACHED. Mine says ITS DONE BRO.”'];
+$('hooks').innerHTML=HK.map(h=>`<li>${h}</li>`).join('');
+const text={script:()=>SH.map(s=>s[0]+'\n'+s[2]).join('\n\n'),cap:()=>$('cap').textContent,hooks:()=>HK.join('\n')};
+document.querySelectorAll('[data-copy]').forEach(b=>{const was=b.textContent;b.onclick=async()=>{
+ try{await navigator.clipboard.writeText(text[b.dataset.copy]());b.textContent='Copied'}catch{b.textContent='Couldn’t copy. Select the text instead'}
+ setTimeout(()=>b.textContent=was,1800)}});
+}
+</script>
+</body>
+</html>

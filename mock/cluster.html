@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chill bro on my cluster</title>
+<meta name="claude:search" content="An interactive replica of a Suzuki V-Strom SX motorcycle instrument cluster at night, with a lavender backlit LCD in a black housing. Replay a 43-second speed burst and see a CHILL BRO reminder take over the navigation arrow, compare the old and new wording, or type your own 12 letters. Also: motorcycle dashboard mock-up, LCD simulator, turn-by-turn display preview.">
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700&family=Saira:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#211d2e;--deep:#15121f;--ink:#efecff;--soft:#bdb6d8;--lcd:#bcb6fa;--red:#f0573a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Saira,system-ui,sans-serif;overflow-x:clip}
+.in{max-width:1240px;margin:auto;padding:clamp(20px,3vw,40px) max(16px,4vw)}
+h1,h2{font-family:"Saira Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,5vw,48px)}h2{font-size:30px}
+p{margin:8px 0 0;max-width:66ch}
+#c{display:block;width:100%;max-width:1000px;height:auto;margin:18px auto 0}
+#say{min-height:3.1em;font-size:18px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+button{font:600 16px/1.1 Saira,system-ui,sans-serif;min-height:44px;padding:8px 16px;border:2px solid var(--soft);background:none;color:var(--ink);border-radius:6px;cursor:pointer}
+button[aria-pressed=true]{background:var(--lcd);border-color:var(--lcd);color:#15121f}
+#play{background:var(--red);border-color:var(--red);color:#15121f}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+form{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-top:18px}
+label{display:grid;gap:4px;font-weight:600}
+input{font:600 18px Saira,system-ui,sans-serif;height:46px;width:15em;max-width:100%;padding:0 12px;border:2px solid var(--soft);border-radius:6px;background:var(--deep);color:var(--ink);text-transform:uppercase}
+.lit{background:var(--lcd);color:#17132a}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px 56px}
+.two svg{display:block;width:100%;height:auto;margin-top:12px}
+ul{margin:10px 0 0;padding-left:1.1em}li{margin:7px 0}
+</style>
+</head>
+<body>
+<div class="in">
+<h1>Chill bro on your cluster</h1>
+<svg id="c" viewBox="-30 10 1954 1060" role="img" aria-labelledby="say"></svg>
+<p id="say" aria-live="polite"></p>
+<nav id="n" aria-label="What to show"></nav>
+<form id="f"><label for="w">Try your own words, up to 12 letters<input id="w" maxlength="12" autocomplete="off" placeholder="SLOW DOWN"></label><button>Show it</button></form>
+</div>
+<div class="lit"><div class="in two">
+<div><h2>Last ride: squeezed into the clock</h2><svg id="old" viewBox="0 0 640 170" role="img" aria-label="CH colon ILL m, next to 3.7 Km"></svg><p>The arrival-time field fits 5 letters, adds the clock’s colon in the middle and ends with a small m. BRO came next, separately.</p></div>
+<div><h2>Now: one clean line</h2><svg id="new" viewBox="0 0 640 170" role="img" aria-label="CALLER, with CHILL BRO below"></svg><p>The incoming-call line has room for the whole phrase. The word CALLER and the flashing light belong to the cluster, so the app can’t remove them.</p></div>
+</div></div>
+<div class="in two">
+<div><h2>Copied from your bike</h2><ul>
+<li>Screen colour, layout, letter shapes and the small m, from your 24 December photo.</li>
+<li>Speed, gear and distance in the replay, read off your 25 December video. Some blurry seconds are filled in.</li>
+<li>The arrow, 8:08 PM arrival time and distance left, from the same video.</li></ul></div>
+<div><h2>To check in the parked test</h2><ul>
+<li>That the arrow really disappears during the words.</li>
+<li>Where CALLER sits, and which light flashes. Both are drawn from notes on other Suzuki clusters.</li>
+<li>The destination picture, which is a guess here. The engine-speed bar is estimated too.</li></ul></div>
+</div>
+<script>
+{
+const $=i=>document.getElementById(i),ON='#4b4570',DK='#393360',MID='#8d86ae',GH='rgba(60,50,110,.045)';
+const S={a:[4,0,30,0],b:[34,3,34,23],c:[34,27,34,47],d:[4,50,30,50],e:[0,27,0,47],f:[0,3,0,23],g:[4,25,15,25],G:[19,25,30,25],h:[5,5,14,21],i:[17,4,17,22],j:[29,5,20,21],k:[14,29,5,45],l:[17,28,17,46],m:[20,29,29,45]};
+const CH={A:'abcefgG',B:'abcdilG',C:'adef',D:'abcdil',E:'adefgG',F:'aefgG',G:'acdefG',H:'bcefgG',I:'adil',J:'bcde',K:'efgjm',L:'def',M:'bcefhj',N:'bcefhm',O:'abcdef',P:'abefgG',Q:'abcdefm',R:'abefgGm',S:'acdfgG',T:'ail',U:'bcdef',V:'efkj',W:'bcefkm',X:'hjkm',Y:'hjl',Z:'adjk',0:'abcdef',1:'bc',2:'abdegG',3:'abcdG',4:'bcfgG',5:'acdfgG',6:'acdefgG',7:'abcf',8:'abcdefgG',9:'abcdfgG','-':'gG',':':'il','*':'hjkmgG',m:'celgG'};
+const D7={0:'abcdef',1:'bc',2:'abged',3:'abgcd',4:'fgbc',5:'afgcd',6:'afgedc',7:'abc',8:'abcdefg',9:'abcdfg',N:'efabc'};
+const line=(x1,y1,x2,y2,on)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${on?ON:GH}" stroke-width="4"/>`;
+const cell=(c,x,y)=>`<g transform="translate(${x} ${y}) scale(1.1 1.14)">`+Object.entries(S).map(([k,p])=>line(...p,(CH[c]||'').includes(k))).join('')+(c=='.'?`<rect x="14" y="44" width="7" height="7" fill="${ON}"/>`:'')+'</g>';
+const row=(t,x,y)=>[...t.padEnd(12).slice(0,12)].map((c,i)=>cell(c,x+i*49.5,y)).join('');
+function d7(ch,x,y,w,h,t,sk,col){
+ const k=D7[ch]||'',m=h/2,q=t/2,e=t*.06,P={
+  a:`${e},0 ${w-e},0 ${w-t-e},${t} ${t+e},${t}`,d:`${e},${h} ${w-e},${h} ${w-t-e},${h-t} ${t+e},${h-t}`,g:`${q+e},${m} ${t+e},${m-q} ${w-t-e},${m-q} ${w-q-e},${m} ${w-t-e},${m+q} ${t+e},${m+q}`,
+  f:`0,${e} ${t},${t+e} ${t},${m-q-e} ${q},${m-e} 0,${m-e}`,e:`0,${h-e} ${t},${h-t-e} ${t},${m+q+e} ${q},${m+e} 0,${m+e}`,
+  b:`${w},${e} ${w-t},${t+e} ${w-t},${m-q-e} ${w-q},${m-e} ${w},${m-e}`,c:`${w},${h-e} ${w-t},${h-t-e} ${w-t},${m+q+e} ${w-q},${m+e} ${w},${m+e}`};
+ return `<g transform="translate(${x} ${y}) skewX(${sk})">`+Object.entries(P).map(([s,p])=>`<polygon points="${p}" fill="${k.includes(s)?col:GH}"/>`).join('')+'</g>';
+}
+const num=(s,x,y,w,h,t,p,sk,c)=>[...s].map((d,i)=>d7(d,x+i*p,y,w,h,t,sk,c)).join('');
+const T=(x,y,s,t,f,e='')=>`<text x="${x}" y="${y}" font-size="${s}" font-family="Saira Condensed,Arial Narrow,sans-serif" font-weight="700" fill="${f}" ${e}>${t}</text>`;
+const IC={right:'M465 625V430Q465 408 487 408H556V350L634 430 556 510V462H515V625Z',left:'M634 625V430Q634 408 612 408H543V350L465 430 543 510V462H584V625Z',
+ flag:'M478 350H490V625H478ZM490 356H625V470H490Z'};
+const H='M947 34C1180 34 1360 44 1470 74 1640 122 1790 184 1870 232 1902 252 1908 274 1905 306L1838 800C1834 826 1822 840 1796 852 1690 904 1520 984 1420 1008 1290 1036 1120 1044 947 1044S604 1036 474 1008C374 984 204 904 98 852 72 840 60 826 56 800L-11 306C-14 274-8 252 24 232 104 184 254 122 424 74 534 44 714 34 947 34Z';
+const rx=v=>v<1?697+33*v:730+65.6*(v-1);
+function draw(s){
+ const it='font-style="italic"',r=rx(s.rpm);let o='';
+ o+=`<defs><linearGradient id="b" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#c3bcfb"/><stop offset="1" stop-color="#afa9f8"/></linearGradient><linearGradient id="h" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#3a3744"/><stop offset=".12" stop-color="#17151d"/><stop offset="1" stop-color="#0e0c13"/></linearGradient></defs>`;
+ o+=`<path d="${H}" fill="url(#h)" stroke="#08070b" stroke-width="12"/><path d="${H}" fill="#0c0a11" stroke="#2f2c3a" stroke-width="3" transform="translate(947 539) scale(.965 .93) translate(-947 -539)"/>`;
+ o+=`<path d="M46 310 168 368Q182 376 182 392V732Q182 748 168 756L84 798Q72 640 46 310Z" fill="#1b1922" stroke="#3b3847" stroke-width="4"/><path d="M76 404 146 440V474H82ZM86 640H156V668L92 704Z" fill="#2d2a37"/>`+T(97,288,36,'SEL','#c9c5d6')+T(112,832,36,'MODE','#c9c5d6');
+ o+=`<path d="M258 492H318Q352 492 352 526V586Q352 620 318 620H258A56 64 0 0 1 258 492Z" fill="none" stroke="#c9c5d6" stroke-width="5"/>`+(s.lamp?'<circle cx="260" cy="556" r="60" fill="#fff" opacity=".2"/>':'')+`<circle cx="260" cy="556" r="30" fill="${s.lamp?'#fff':'#2d2a37'}"/>`+T(306,590,70,'i','#d8d4e4');
+ o+=`<path d="M1700 404 1742 468H1658Z" fill="#1e4a30"/>`+T(1700,460,44,'!','#0c0a11','text-anchor="middle"')+(s.gear=='N'?'<circle cx="1700" cy="580" r="62" fill="#19d05b" opacity=".22"/>':'')+T(1700,608,82,'N',s.gear=='N'?'#54f58d':'#1d2a24','text-anchor="middle"')+`<rect x="1650" y="690" width="100" height="62" rx="24" fill="${s.engine?'#ffb01f':'#2b251c'}"/>`;
+ o+=`<rect x="342" y="198" width="1210" height="664" rx="8" fill="#050408"/><rect x="350" y="206" width="1194" height="648" rx="4" fill="url(#b)"/><path d="M362 288H1534" stroke="${ON}" stroke-width="2.5"/>`;
+ o+=[0,1,2].map(i=>`<rect x="${378+i*9}" y="${262-i*8}" width="5" height="${8+i*8}" fill="${ON}"/>`).join('')+`<path d="M430 236 452 260 442 270V226L452 236 430 260" fill="none" stroke="${ON}" stroke-width="3.500"/><rect x="468" y="228" width="60" height="40" rx="4" fill="none" stroke="${ON}" stroke-width="3.500"/><path d="M533 240V256" stroke="${ON}" stroke-width="5"/>`+[0,1,2].map(i=>`<rect x="${475+i*13}" y="234" width="9" height="28" fill="#8a4f86"/>`).join('')+`<path d="M566 226 552 270M552 240 566 252" stroke="${ON}" stroke-width="5"/>`;
+ const [ch,cm]=s.clock.split(':');
+ o+=num(ch.padStart(2),822,216,36,58,7,45,-3,ON)+num(cm,920,216,36,58,7,45,-3,ON)+`<path d="M909 234V242M907 254V262" stroke="${ON}" stroke-width="6"/>`;
+ o+=`<path d="M1138 226H1164V268H1138ZM1134 270H1168M1142 234H1160V246H1142ZM1166 234 1178 244V262H1170V248" fill="none" stroke="${ON}" stroke-width="3.500"/>`+[0,1,2,3,4,5].map(i=>{const x=1206+i*54;return i<s.fuel?`<path d="M${x} 216H${x+44}L${x+30} 274H${x-14}Z" fill="${DK}"/>`:`<path d="M${x-14} 275H${x+26}" stroke="${ON}" stroke-width="3"/>`}).join('')+T(1206,260,34,'E','#bcb6fa',it);
+ o+=[0,1,2,3,4,5,6,7,8,9,10,11,12].map(i=>T(rx(i),336,30,i,ON,it+' text-anchor="middle"')).join('');
+ o+=`<path d="M690 350H1440" stroke="${ON}" stroke-width="2"/><path d="M1310 357H1440" stroke="${DK}" stroke-width="8" stroke-dasharray="54 10"/><path d="M${rx(0)-8} 366H${r-8}L${r-24} 436H${rx(0)-24}Z" fill="${DK}"/>`;
+ for(let i=0;i<12;i++)o+=`<path d="M${rx(i)-8} 366L${rx(i)-24} 436" stroke="${ON}" stroke-width="2"/>`;
+ o+=`<path d="M672 439H1534" stroke="${ON}" stroke-width="4"/><path d="M1334 441H1544V472H1326Z" fill="${DK}"/>`+T(1342,466,29,'×1000r/min','#bcb6fa',it);
+ o+=num(String(s.speed).padStart(2),842,468,164,170,38,190,-12,DK)+T(1226,640,38,'km/h',ON,it)+(s.gear=='N'?`<path d="M1388 580 1406 508H1432L1468 548 1478 508H1502L1484 580H1460L1422 538 1412 580Z" fill="${DK}"/>`:d7(s.gear,1392,508,104,72,20,-13,DK))+`<path d="M1344 614H1544V644H1336Z" fill="${DK}"/>`+T(1356,640,32,'GEAR','#bcb6fa',it);
+ o+=`<path d="M388 352H426V360H396V370H436V604H400V616H440V624H404L388 604Z" fill="${MID}" opacity=".8"/>`;
+ if(s.icon)o+=`<path d="${IC[s.icon]}" fill="${MID}"/>`;
+ if(s.icon=='flag')for(let i=0;i<15;i++)if(i%2)o+=`<rect x="${490+i%5*27}" y="${356+(i/5|0)*38}" width="27" height="38" fill="#bcb6fa"/>`;
+ o+=row(s.r1,440,672)+row(s.r2,440,746)+num(s.odo,1050,702,36,62,8,50,-3,ON)+T(1354,768,34,'km',ON,it);
+ o+=T(947,944,58,'SUZUKI','#d8d4e4','text-anchor="middle" letter-spacing="2"');
+ $('c').innerHTML=o;
+}
+const strip=(id,a,b)=>$(id).innerHTML=row(a,24,14)+row(b,24,96);
+strip('old',' 190m ETA','CH:ILLm3.7Km');strip('new','CALLER','CHILL BRO');
+const base={clock:'7:55',fuel:3,odo:'008336',gear:'3',rpm:3,speed:39,icon:'left',r1:' 190m ETA',r2:' 8:08Pm3.7Km'};
+// One value a second, read off the video.
+const SP=[18,13,8,9,10,11,12,19,16,21,26,28,30,31,37,42,46,44,40,39,38,37,31,29,27,27,28,31,30,26,15,10,10,11,14,18,23,24,28,28,27,26,25,27];
+const DI=[290,290,280,280,280,270,270,270,260,260,250,250,240,230,220,210,210,200,190,190,170,160,150,140,130,130,120,110,110,100,90,90,80,80,80,70,70,60,60,50,40,40,30,20];
+const gear=t=>t<1?2:t<8?1:t<11?2:t<30?3:t<37?2:3,rpm=(v,g)=>Math.max(1.4,v/[0,6,9.5,13.5][g]);
+const call=w=>({icon:'',r1:'CALLER',r2:w,call:1});
+function burst(t){const g=gear(t),chill=t>=16&&t<19;return{...base,clock:t<17?'7:54':'7:55',speed:SP[t],gear:String(g),rpm:rpm(SP[t],g),r1:String(DI[t]).padStart(4)+'m ETA',r2:' 8:08Pm'+(t<19?'3.8':t<30?'3.7':'3.6')+'Km',...(chill?call('CHILL BRO'):{})}}
+const V=[
+ ['Chill bro, now',[{speed:46,rpm:3.4,...call('CHILL BRO')}],'The arrow goes away and the words get the line to themselves for 3 seconds. Then the arrow comes back.'],
+ ['Chill bro, last ride',[{speed:46,rpm:3.4,r2:'CH:ILLm3.7Km'},{speed:45,rpm:3.3,r2:'BR:O  m3.7Km'}],'How it most likely looked on your last ride: the arrow stays, and the words take turns inside the arrival time.'],
+ ['Close to a turn',[{speed:43,rpm:3.2,...call('CHILL BRO'),icon:'left'}],'Within 150 m of a turn the arrow stays beside the words, so you don’t miss it.'],
+ ['Normal riding',[{}],'What you see the rest of the time: 190 m to the left turn, arriving 8:08 PM, 3.7 km left.'],
+ ['Arrived',[{speed:0,rpm:1.4,gear:'N',clock:'8:16',...call('ITS DONE BRO')},{speed:0,rpm:1.4,gear:'N',clock:'8:16',icon:'flag',r1:'   0m ETA',r2:' 8:16Pm   0m'}],'It’s done, bro. The words stay for 8 seconds, then the destination picture takes over.'],
+ ['Parked, like your photo',[{speed:0,rpm:0,gear:'N',clock:'12:50',engine:1,odo:'008280',icon:'right',r1:' 800m ETA',r2:'12:57Am   *m'}],'The same moment as your 24 December photo, so you can compare the two.']
+];
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let k=0,t=0,timer=0,own='',blink=0;
+$('n').innerHTML='<button id="play">Replay your 7:55 burst</button>'+V.map((v,i)=>`<button id="v${i}" data-i="${i}">${v[0]}</button>`).join('');
+function show(){
+ const s=k=='p'?burst(t):k=='own'?{...base,speed:44,rpm:3.3,...call(own)}:{...base,...V[k][1][t%V[k][1].length]};
+ draw({...s,lamp:s.call&&(still||blink%2==0)});
+ const words=k=='p'?(t<16?'Pulling away on a road with a 40 limit.':t<19?'46 km/h. You went over 40, so the reminder shows. On the ride itself, nothing appeared here.':'You’re slowing down, and the arrow is back.'):k=='own'?'Your words on the incoming-call line.':V[k][2];
+ if($('say').textContent!=words)$('say').textContent=words;
+ V.forEach((_,i)=>$('v'+i).setAttribute('aria-pressed',i===k));
+ $('play').textContent=k=='p'&&t<SP.length-1?'Stop the replay':'Replay your 7:55 burst';
+}
+function go(v,at=0){clearInterval(timer);k=v;t=at;blink=0;show();
+ const frames=v=='p'?SP.length:v=='own'?1:V[v][1].length;let half=0;
+ if(v!='p'&&still)return;
+ timer=setInterval(()=>{blink++;half++;
+  if(v=='p'){if(half%2==0){if(t<frames-1)t++;else clearInterval(timer)}}
+  else if(frames>1&&half%(v==4?8:3)==0)t++;
+  show()},v=='p'?400:450)}
+$('n').onclick=e=>{const b=e.target.closest('button');if(!b)return;b.id=='play'?(k=='p'&&t<SP.length-1?go(0):go('p',8)):go(+b.dataset.i)};
+$('f').onsubmit=e=>{e.preventDefault();own=($('w').value||'SLOW DOWN').toUpperCase().normalize('NFD').replace(/[^A-Z0-9 -]/g,'').slice(0,12);go('own')};
+const h=window.claude?.hot;h?.snapshot?.(()=>({w:$('w').value}));
+const start=d=>{if(d?.w)$('w').value=d.w};h?.ready?h.ready(start):start(h?.data);
+go(0);
+}
+</script>
+</body>
+</html>

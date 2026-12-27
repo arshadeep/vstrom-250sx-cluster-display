@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>V-Strom cluster mock</title>
+<meta name="claude:search" content="An interactive mock of the Suzuki V-Strom SX 250 instrument cluster showing what a phone co-pilot app would put on it. Pick a moment of a ride, or play them all: turn, road name, countdown, slow-down prompt, reroute, fuel stop, arrival, greeting, voice request and a separate road-view screen. A black motorcycle gauge with a grey LCD on a bright yellow page. Also: motorcycle dashboard simulator, turn-by-turn display prototype.">
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;800&family=Saira:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f4e300;--ink:#14150f;--lcd:#bfc8c0;--on:#13181a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Saira,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:auto;padding:clamp(20px,3vw,40px) max(16px,4vw) 56px}
+h1,h2{font-family:"Saira Condensed",Impact,sans-serif;font-weight:800;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,5vw,50px)}
+h2{font-size:26px}
+header p{margin:6px 0 0;max-width:62ch}
+#c{display:block;width:100%;height:auto;margin:clamp(12px,2vw,24px) 0 0}
+#say{min-height:3.2em;margin:10px 0 16px;font-size:18px;line-height:1.4;max-width:70ch}
+#say b{font-weight:600}
+nav{display:grid;gap:12px;justify-items:start}nav div{display:flex;flex-wrap:wrap;gap:8px;align-items:center}nav b{width:100%}
+button{font:600 16px/1 Saira,system-ui,sans-serif;min-height:44px;padding:0 16px;border:2px solid var(--ink);background:none;color:var(--ink);border-radius:4px;cursor:pointer}
+button[aria-pressed=true],#play{background:var(--ink);color:var(--bg)}
+button:focus-visible{outline:3px solid #d3261a;outline-offset:2px}
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px 48px;margin-top:44px;border-top:3px solid var(--ink);padding-top:24px}
+ul{margin:10px 0 0;padding-left:1.1em}li{margin:6px 0}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>What the cluster shows on a ride</h1>
+<p>Drawn from the LCD diagram in Suzuki’s V-Strom SX owner’s manual. The ride is a made-up sample.</p>
+</header>
+<svg id="c" viewBox="205 40 1634 880" role="img" aria-label="V-Strom SX instrument cluster"></svg>
+<p id="say" aria-live="polite"></p>
+<nav id="n" aria-label="Moments of the ride"></nav>
+<section>
+<div><h2>Taken from the manual</h2><ul>
+<li>The panel outline, buttons, warning lights and position of every display area.</li>
+<li>The square dot panel on the left, which shows navigation.</li>
+<li>Two text rows of 12 characters. <b>ITS DONE BRO</b> is exactly 12.</li>
+</ul></div>
+<div><h2>To confirm on your bike, parked</h2><ul>
+<li>Each arrow’s exact drawing. The phone sends an icon number and the cluster draws its own picture.</li>
+<li>Which row a message lands in, how long it stays, and whether it covers the arrival time.</li>
+<li>The LCD’s real colour and contrast.</li>
+</ul></div>
+<div><h2>Not possible on this cluster</h2><ul>
+<li>An emoji. The app can’t send pictures, and these letter shapes can’t form one, so it appears on the phone.</li>
+<li>Maps or custom graphics.</li>
+</ul></div>
+</section>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i),ON='#13181a',GH='rgba(19,24,26,.055)';
+// Fourteen-segment letters: which strokes light for each character.
+const S14={a:[4,0,30,0],b:[34,3,34,23],c:[34,27,34,47],d:[4,50,30,50],e:[0,27,0,47],f:[0,3,0,23],g:[4,25,15,25],G:[19,25,30,25],h:[5,5,14,21],i:[17,5,17,21],j:[29,5,20,21],k:[14,29,5,45],l:[17,29,17,45],m:[20,29,29,45]};
+const CH={A:'abcefgG',B:'abcdilG',C:'adef',D:'abcdil',E:'adefgG',F:'aefgG',G:'acdefG',H:'bcefgG',I:'adil',J:'bcde',K:'efgjm',L:'def',M:'bcefhj',N:'bcefhm',O:'abcdef',P:'abefgG',Q:'abcdefm',R:'abefgGm',S:'acdfgG',T:'ail',U:'bcdef',V:'efkj',W:'bcefkm',X:'hjkm',Y:'hjl',Z:'adjk','0':'abcdefjk','1':'bc','2':'abdegG','3':'abcdG','4':'bcfgG','5':'acdfgG','6':'acdefgG','7':'abc','8':'abcdefgG','9':'abcdfgG','-':'gG',':':'il',' ':''};
+const D7={0:'abcdef',1:'bc',2:'abged',3:'abgcd',4:'fgbc',5:'afgcd',6:'afgedc',7:'abc',8:'abcdefg',9:'abcdfg',N:'efabc',' ':'','-':'g'};
+const ln=(x1,y1,x2,y2,w,o)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${o?ON:GH}" stroke-width="${w}"/>`;
+const c14=(ch,x,y)=>`<g transform="translate(${x+2} ${y}) skewX(-3) scale(.92 1)">`+Object.entries(S14).map(([k,p])=>ln(...p,5.4,(CH[ch]||'').includes(k))).join('')+'</g>';
+const row=(t,y)=>t.toUpperCase().padEnd(12).slice(0,12).split('').map((c,i)=>c14(c,577+i*43.6,y)).join('');
+function d7(ch,x,y,w,h,t,sk){
+ const m=h/2,g=t*.12,k=D7[ch]??'',q=t/2,H=(yy)=>`${q+g},${yy} ${t+g},${yy-q} ${w-t-g},${yy-q} ${w-q-g},${yy} ${w-t-g},${yy+q} ${t+g},${yy+q}`,V=(xx,a,b)=>`${xx},${a+g} ${xx+q},${a+q+g} ${xx+q},${b-q-g} ${xx},${b-g} ${xx-q},${b-q-g} ${xx-q},${a+q+g}`;
+ const P={a:H(q),g:H(m),d:H(h-q),f:V(q,q,m),b:V(w-q,q,m),e:V(q,m,h-q),c:V(w-q,m,h-q)};
+ return `<g transform="translate(${x} ${y}) skewX(${sk})">`+Object.entries(P).map(([s,p])=>`<polygon points="${p}" fill="${k.includes(s)?ON:GH}"/>`).join('')+'</g>';
+}
+const num=(s,x,y,w,h,t,p,sk)=>[...s].map((c,i)=>d7(c,x+i*p,y,w,h,t,sk)).join('');
+// The 60 x 60 dot panel: draw a shape small, then light the dots it covers.
+const cv=document.createElement('canvas');cv.width=cv.height=60;const g=cv.getContext('2d',{willReadFrequently:true});
+function dots(icon,label){
+ g.fillStyle='#fff';g.fillRect(0,0,60,60);g.fillStyle=g.strokeStyle='#000';g.lineWidth=7;g.lineJoin='miter';
+ const path=(...p)=>{g.beginPath();p.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.stroke()},tri=(...p)=>{g.beginPath();p.forEach(([x,y])=>g.lineTo(x,y));g.fill()};
+ if(icon=='right'){path([20,42],[20,19],[36,19]);tri([35,7],[50,19],[35,31])}
+ if(icon=='left'){path([40,42],[40,19],[24,19]);tri([25,7],[10,19],[25,31])}
+ if(icon=='up'){path([30,42],[30,17]);tri([17,19],[30,3],[43,19])}
+ if(icon=='round'){g.lineWidth=5;g.beginPath();g.arc(30,20,10,0,7);g.stroke();path([30,30],[30,43]);path([39,16],[46,12]);tri([41,5],[54,8],[46,19])}
+ if(icon=='flag'){g.lineWidth=4;path([18,3],[18,43]);for(let y=0;y<4;y++)for(let x=0;x<5;x++)if((x+y)%2==0)g.fillRect(20+x*5,4+y*5,5,5);path([20,4],[45,4]);path([20,24],[45,24])}
+ if(icon=='alert'){tri([30,3],[52,41],[8,41]);g.fillStyle='#fff';g.fillRect(28,15,5,14);g.fillRect(28,32,5,5);g.fillStyle='#000'}
+ if(label){g.font='bold 15px Arial';g.textAlign='center';g.textBaseline='alphabetic';g.fillText(label,30,58)}
+ const d=g.getImageData(0,0,60,60).data;let a='',b='';
+ for(let y=0;y<60;y++)for(let x=0;x<60;x++){const r=`M${(575+x*3.75).toFixed(2)} ${(314+y*3.75).toFixed(2)}h3.1v3.1h-3.1z`;if(d[(y*60+x)*4]<128)a+=r;else b+=r}
+ return `<path d="${b}" fill="${GH}"/><path d="${a}" fill="${ON}"/>`;
+}
+const T=(x,y,s,t,f,e='')=>`<text x="${x}" y="${y}" font-size="${s}" font-family="Saira Condensed,Impact,sans-serif" font-weight="800" fill="${f}" ${e}>${t}</text>`;
+const lamp=(on,c)=>on?c:'#34373a';
+function road(){
+ const P='M1022 800C1022 660 900 620 900 500S1090 380 1090 250V90';
+ $('c').innerHTML=`<rect x="560" y="50" width="924" height="850" rx="60" fill="#0b0c0d"/><rect x="600" y="90" width="844" height="770" rx="28" fill="#e9ece6"/><clipPath id="q"><rect x="600" y="90" width="844" height="770" rx="28"/></clipPath><g clip-path="url(#q)" fill="none" stroke-linecap="round"><path d="M600 560H900M1090 300H1444M900 500 760 380 600 340" stroke="#c3c8c0" stroke-width="44"/><path d="${P}" stroke="#c3c8c0" stroke-width="70"/><path d="M1022 800C1022 660 900 620 900 500S1090 380 1090 300H1444" stroke="#14150f" stroke-width="34"/></g><path d="M1022 720 1062 822 1022 796 982 822Z" fill="#d3261a" stroke="#fff" stroke-width="8"/><circle cx="1090" cy="300" r="24" fill="#f4e300" stroke="#14150f" stroke-width="9"/>`+T(1134,250,50,'Right in 640 m',ON)+T(640,170,76,'48 km/h',ON)+T(640,820,52,'8 km to go',ON);
+}
+// Phone screens: each item is [kind, text, text]. Kinds: big, line, btn, field, stat, emoji.
+function phone(items){
+ let y=190,o=`<rect x="762" y="50" width="520" height="850" rx="64" fill="#0b0c0d"/><rect x="782" y="70" width="480" height="810" rx="46" fill="#f7f7f2"/><circle cx="1022" cy="98" r="10" fill="#0b0c0d"/>`;
+ for(const [t,a,b] of items){
+  if(t=='big'){o+=T(818,y,62,a,ON);y+=62}
+  if(t=='line'){o+=T(818,y-8,34,a,'#4b4f48');y+=56}
+  if(t=='field'){o+=`<rect x="818" y="${y-34}" width="408" height="84" rx="12" fill="#fff" stroke="${ON}" stroke-width="4"/>`+T(840,y+20,36,a,'#4b4f48');y+=118}
+  if(t=='btn'){o+=`<rect x="818" y="${y-34}" width="408" height="92" rx="12" fill="${ON}"/>`+T(1022,y+26,42,a,'#f4e300','text-anchor="middle"');y+=126}
+  if(t=='stat'){o+=T(818,y,34,a,'#4b4f48')+T(1226,y,44,b,ON,'text-anchor="end"')+`<path d="M818 ${y+20}H1226" stroke="#c3c8c0" stroke-width="3"/>`;y+=74}
+  if(t=='emoji'){o+=`<text x="1022" y="${y+130}" font-size="170" text-anchor="middle">${a}</text>`;y+=230}
+ }
+ $('c').innerHTML=o;
+}
+function draw(s){
+ if(s.phone)return phone(s.phone);
+ if(s.road)return road();
+ const it='font-style="italic"',rp=Math.round(s.rpm*4);let o='';
+ o+=`<path d="M1022 58C1180 58 1330 62 1400 72 1470 82 1640 142 1740 192 1790 216 1800 236 1803 290Q1812 480 1803 670C1800 724 1790 744 1740 768 1640 818 1470 878 1400 888 1330 898 1180 902 1022 902S714 898 644 888C574 878 404 818 304 768 254 744 244 724 241 670Q232 480 241 290C244 236 254 216 304 192 404 142 574 82 644 72 714 62 864 58 1022 58Z" fill="#1b1d1e" stroke="#050606" stroke-width="10"/>`;
+ o+=`<path d="M1022 92C1180 92 1320 95 1390 104 1450 112 1600 164 1720 224 1750 240 1752 256 1752 264V700C1752 712 1740 722 1720 734 1600 796 1450 848 1390 856 1320 866 1180 869 1022 869S724 866 654 856C594 848 444 796 324 734 304 722 292 712 292 700V264C292 256 294 240 324 224 444 164 594 112 654 104 724 95 864 92 1022 92Z" fill="#0b0c0d"/>`;
+ o+=`<path d="M278 272 394 326Q408 334 408 350V620Q408 636 394 644L278 690Q268 660 270 480T278 272Z" fill="#2a2d2f" stroke="#050606" stroke-width="5"/><path d="M274 462H386M274 498H386" stroke="#050606" stroke-width="5"/><path d="M306 346 358 368V407H304ZM304 554H360V592L308 614Z" fill="#3b3f41"/>`;
+ o+=T(342,270,34,'SEL','#d9dcda')+T(327,722,34,'MODE','#d9dcda');
+ o+=`<path d="M438 272 472 238V258H497V288H472V306Z" fill="${lamp(0)}"/><path d="M1632 272 1598 238V258H1572V288H1598V306Z" fill="${lamp(0)}"/>`;
+ o+=`<path d="M446 362H456L462 356H484L490 364H502V396H490L484 390H466L458 396H446Z" fill="none" stroke="${lamp(0)}" stroke-width="5"/>`;
+ o+=`<path d="M472 430H530Q551 430 551 452V514Q551 536 530 536H472A53 53 0 0 1 472 430Z" fill="#232627"/><circle cx="472" cy="483" r="34" fill="${s.call?'#fff':'#3d4143'}"/>`+T(520,508,58,'i','#8b9092');
+ o+=`<path d="M474 568Q507 568 507 588T474 608Z" fill="${lamp(1,'#2f7df6')}"/><path d="M444 572H466M444 583H466M444 594H466M444 605H466" stroke="${lamp(1,'#2f7df6')}" stroke-width="5"/>`;
+ o+=`<path d="M1598 348 1626 398H1570Z" fill="${lamp(0)}"/>`+T(1574,510,72,'N',lamp(s.gear=='N','#25c25a'))+`<circle cx="1598" cy="588" r="27" fill="none" stroke="${lamp(0)}" stroke-width="5"/>`+T(1598,598,25,'ABS',lamp(0),'text-anchor="middle"');
+ o+=T(1690,440,24,'RPM',lamp(0),'text-anchor="middle"')+`<circle cx="1690" cy="431" r="32" fill="none" stroke="${lamp(0)}" stroke-width="5"/>`;
+ o+=`<rect x="556" y="198" width="932" height="518" rx="10" fill="#050606"/><rect x="563" y="205" width="918" height="504" rx="6" fill="#bfc8c0"/><path d="M563 271H1481" stroke="${ON}" stroke-width="2.5"/>`;
+ o+=[0,1,2,3].map(i=>`<rect x="${576+i*9}" y="${250-i*9}" width="7" height="${8+i*9}" fill="${ON}"/>`).join('');
+ o+=`<path d="M619 231 638 251 629 261V218L638 228 619 249" fill="none" stroke="${ON}" stroke-width="4"/><rect x="652" y="224" width="50" height="33" rx="4" fill="none" stroke="${ON}" stroke-width="4"/><rect x="703" y="234" width="5" height="13" fill="${ON}"/>`+[0,1,2,3].map(i=>`<rect x="${657+i*11}" y="229" width="8.500" height="23" fill="${i<3?ON:GH}"/>`).join('');
+ o+=`<g fill="none" stroke="${s.nav?ON:GH}" stroke-width="5"><circle cx="727" cy="240" r="6"/><path d="M730 234 737 221M724 246 717 261"/></g><path d="M740 216 740 232 727 225Z" fill="${s.nav?ON:GH}"/>`;
+ o+=`<path d="M748 226H788V255H748Z" fill="${s.msg?ON:GH}"/><path d="M748 227 768 243 788 227" fill="none" stroke="#bfc8c0" stroke-width="4"/><path d="M797 224C798 242 812 258 830 258L829 249 820 245 815 249C809 246 806 241 804 235L808 230 804 222Z" fill="${s.call?ON:GH}"/>`;
+ o+=T(866,240,30,'OIL',GH)+num(s.clock.slice(0,2),936,216,29,48,8,36,-5)+num(s.clock.slice(2),1010,216,29,48,8,36,-5)+`<rect x="1000" y="228" width="6" height="8" fill="${ON}"/><rect x="999" y="246" width="6" height="8" fill="${ON}"/>`;
+ o+=`<path d="M1181 226H1202V262H1181ZM1177 262H1206M1204 234Q1212 236 1210 252T1216 252V240L1208 230" fill="none" stroke="${ON}" stroke-width="4"/>`+[0,1,2,3,4,5].map(i=>`<path d="M${1230+i*41} 220H${1262+i*41}L${1250+i*41} 264H${1218+i*41}Z" fill="${i<s.fuel?ON:GH}"/>`).join('');
+ o+=[0,1,2,3,4,5,6,7,8,9,10,11,12].map(i=>T(828+i*48,307,23,i,ON,it+' text-anchor="middle"')).join('');
+ for(let i=0;i<48;i++)o+=`<path d="M${828+i*12} 330h9.500l-13 46h-9.500z" fill="${i<rp?ON:GH}"/>`;
+ o+=`<path d="M1334 382H1481V407H1327Z" fill="${ON}"/>`+T(1342,402,21,'×1000r/min','#bfc8c0',it);
+ o+=num(String(s.speed).padStart(3),850,405,122,135,31,150,-14)+T(1262,540,31,'km/h',ON,it);
+ o+=d7(s.gear,1376,420,86,88,22,-14)+`<path d="M1346 518H1481V542H1338Z" fill="${ON}"/>`+T(1360,540,27,'GEAR','#bfc8c0',it);
+ o+=dots(s.icon,s.dist)+row(s.r1,574)+row(s.r2,633);
+ o+=num(s.odo,1106,596,29,50,8,40,-4)+T(1346,646,27,'km',ON,it)+T(1096,684,27,'TRIP',GH,it)+T(1222,684,27,'AVG',GH,it);
+ o+=T(1022,790,50,'SUZUKI','#e9ecea','text-anchor="middle" letter-spacing="3"');
+ $('c').innerHTML=o;
+}
+const base={clock:'0618',fuel:4,odo:'008885',nav:1,msg:0,call:0,gear:'4',rpm:4.6,speed:48,r1:'ETA  06:42PM',r2:'TO GO    8KM'};
+const R=[
+ ['Your name',[{phone:[['big','What’s your name?'],['line','Your bike will greet you with it'],['field','Arshadeep'],['btn','Save'],['line','You can change it in Settings']]}],'Asked once, the first time you open the app.',1],
+ ['App opens',[{phone:[['big','Hey, Arshadeep!'],['line','V-Strom connected'],['stat','Fuel','4 of 6 bars'],['stat','Odometer','8,885 km'],['field','Where to?'],['btn','Start ride'],['line','Saved routes work offline']]}],'The phone app’s first screen. It greets you, shows the bike is connected and asks where you’re going. Then the phone goes in your pocket.',1],
+ ['Greeting',[{icon:'',dist:'',speed:0,rpm:1.4,gear:'N',nav:0,clock:'0605',r1:'WELCOME',r2:'ARSHADEEP'}],'Shown when the phone connects after you switch the bike on, using the name you set in the app. The exact wording and layout are the cluster’s own, so this is a guess.',1],
+ ['Next turn',[{icon:'right',dist:'1.2K',speed:52},{icon:'right',dist:'1.1K',speed:54}],'“In 1.2 kilometres, turn right onto Kamaraj Road.”',1],
+ ['Road name',[{icon:'right',dist:'320M',speed:46,msg:1,r1:'KAMARAJ RD'}],'The name flashes once, well before the turn, then the arrival time returns.',1],
+ ['Countdown',[90,80,70,60,50,40,30,20,10,0].map((d,i)=>({icon:'right',dist:d+'M',speed:30,rpm:3.6,gear:'3',r2:'TO GO    7KM'})).concat([{icon:'left',dist:'410M',speed:30,rpm:3.6,gear:'3',r2:'TO GO    7KM'}]),'The countdown is the small number under the arrow. The big number is always your own speed. The next turn appears as soon as this one is done.',1],
+ ['Chill',[{icon:'up',dist:'640M',speed:47,rpm:5.4,gear:'3',msg:1,r1:'TOO FAST'},{icon:'up',dist:'600M',speed:39,rpm:4.4,gear:'3',msg:1,r1:'CHILL BRO'},{icon:'up',dist:'570M',speed:31,rpm:3.5,gear:'3'}],'“Too fast for this street. Chill, bro.” Then it stays quiet for five minutes.',2],
+ ['Reroute',[{icon:'alert',dist:'',speed:34,rpm:3.7,gear:'3',r1:'RE-ROUTING',r2:''}],'“Rerouting.” The old arrow is cleared at once. The new route follows when the phone has it.',1],
+ ['GPS lost',[{icon:'',dist:'',speed:42,rpm:4.2,r1:'NO GPS',r2:''}],'“GPS signal lost.” The arrow is cleared, so you never follow a wrong one. The cluster picks its own wording here, so NO GPS is a guess.',1],
+ ['Incoming call',[{icon:'up',dist:'1.8K',speed:50,msg:0,call:1,r1:'MOM CALLING'}],'The caller’s name and the white light. Close to a turn, the arrow comes first.',1],
+ ['Fuel stop',[{icon:'round',dist:'2.6K',speed:58,rpm:5,fuel:1,msg:1,r1:'FUEL IN 4KM'}],'“About 62 kilometres of fuel left. The next pump is 4 kilometres ahead.”',2],
+ ['Bump ahead',[{icon:'up',dist:'900M',speed:44,rpm:4.3,msg:1,r1:'BUMP AHEAD'}],'“Bump ahead.” Warns about potholes and speed breakers you hit on earlier rides.',2],
+ ['Helmet voice',[{icon:'left',dist:'450M',speed:50}],'“In 450 metres, turn left onto Cubbon Road. Use the left 2 lanes.” Heard in the helmet; the cluster only shows the arrow.',2],
+ ['Ask by voice',[{icon:'up',dist:'3.1K',speed:52,msg:1,r1:'STOP ADDED'}],'You say: “Find a fuel stop with food in the next 30 km.” The app adds it to your route.',3],
+ ['Other apps',[{icon:'up',dist:'2.8K',speed:55,rpm:4.9,msg:1,r1:'RAIN BY 7PM'}],'An app you allow can show a short message, but never close to a turn.',3],
+ ['Road view',[{road:1}],'A separate small handlebar screen, because the cluster can’t draw maps. It shows the road’s shape and the turns ahead.',3],
+ ['Arrived',[{icon:'flag',dist:'',speed:0,rpm:1.4,gear:'N',msg:1,clock:'0641',r1:'ITS DONE BRO',r2:'',odo:'008893'}],'“It’s done, bro!” The phone screen adds the emoji: 🤙',1],
+ ['Phone on arrival',[{phone:[['emoji','🤙'],['big','It’s done, bro!'],['line','You reached Cubbon Park'],['stat','Distance','8 km'],['stat','Time','23 min'],['btn','See ride']]}],'The phone screen when you arrive, with the emoji the cluster can’t draw.',1],
+ ['Ride log',[{phone:[['big','Today’s ride'],['line','Saved only on this phone'],['stat','Distance','8 km'],['stat','Average speed','21 km/h'],['stat','Top speed','58 km/h'],['stat','Fuel left','4 of 6 bars'],['stat','Engine peak','96 °C'],['btn','Export route']]}],'Every ride is saved on the phone, with no account and no cloud.',1]
+];
+let k=0,f=0,timer=0,playing=false;
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+$('n').innerHTML=`<button id="play">Play the ride</button>`+[1,2,3].map(v=>`<div><b>Version ${v}</b>`+R.map((r,i)=>r[3]==v?`<button id="s${i}" data-i="${i}">${r[0]}</button>`:'').join('')+'</div>').join('');
+function show(){draw({...base,...R[k][1][f]});$('say').textContent=R[k][2];R.forEach((_,i)=>$('s'+i).setAttribute('aria-pressed',i==k));$('play').textContent=playing?'Pause':'Play the ride'}
+function step(){clearTimeout(timer);const n=R[k][1].length;timer=setTimeout(()=>{
+ if(f<n-1)f++;else if(playing){if(k<R.length-1){k++;f=0}else playing=false}else return;show();step()},n>4?600:playing&&f==n-1?3000:1500)}
+$('n').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id=='play'){playing=!playing;if(playing&&k==R.length-1){k=0;f=0}}else{playing=false;k=+b.dataset.i;f=0}show();if(playing||!still)step();else clearTimeout(timer)};
+show();document.fonts?.ready.then(show);
+}
+</script>
+</body>
+</html>
