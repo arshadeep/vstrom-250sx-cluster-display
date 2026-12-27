@@ -2,7 +2,7 @@
 
 Android app that shows Google Maps turns, and a few extras, on the stock Suzuki V-Strom SX 250 cluster over Bluetooth. Needs Android 13 or newer. Nothing on the bike is modified.
 
-**Not yet tested on a bike.** Do the parked test before riding with it.
+**Tested on one V-Strom SX 250.** On rides, the connection, turn arrow, turn distance and arrival time worked. Chill bro, street names and song names have been seen on the cluster in a parked test. Do the parked test on your own bike before riding with it.
 
 ## Set up
 
