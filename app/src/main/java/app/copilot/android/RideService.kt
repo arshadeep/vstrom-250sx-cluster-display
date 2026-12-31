@@ -33,7 +33,7 @@ class RideService : Service() {
         getSystemService(NotificationManager::class.java).createNotificationChannel(NotificationChannel(CHANNEL, "Riding", NotificationManager.IMPORTANCE_LOW))
         scope.launch {
             combine(copilot.link.state, copilot.live) { l, s ->
-                l.label to when (s.source) { Source.GOOGLE_MAPS -> "Following Google Maps"; Source.BUILT_IN -> "Following your route"; Source.DEMO -> "Demo ride"; Source.NONE -> "Start navigating in Google Maps" }
+                l.label to when (s.source) { Source.GOOGLE_MAPS -> "Following Google Maps"; Source.BUILT_IN -> "Following your route"; Source.DEMO -> "Demo ride"; Source.NONE -> "Warnings are on. Start Google Maps for directions" }
             }.distinctUntilChanged().collect { (a, b) -> getSystemService(NotificationManager::class.java).notify(ID, build(a, b)) }
         }
     }
@@ -42,7 +42,7 @@ class RideService : Service() {
         if (intent?.action == STOP) { copilot.disconnect(); return START_NOT_STICKY }
         val device = ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE
         val n = build(copilot.link.state.value.label, "Starting")
-        // Android refuses location when Google Maps, not the rider, woke the app. Arrows still work without it.
+        // Android refuses location when the bike, not the rider, woke the app. Arrows still work without it.
         val location = checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED &&
             runCatching { startForeground(ID, n, device or ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION) }.isSuccess
         if (!location && runCatching { startForeground(ID, n, device) }.isFailure) { stopSelf(); return START_NOT_STICKY }

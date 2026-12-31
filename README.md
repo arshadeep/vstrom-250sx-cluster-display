@@ -13,7 +13,7 @@ Android app that shows Google Maps turns, and a few extras, on the stock Suzuki 
 3. Force stop Suzuki Ride Connect. Only one app can hold the bike's connection.
 4. Switch the ignition on, tap "Find my bike", and pick the name starting `SBM01`. There is no pairing code.
 
-After that, start navigating in Google Maps. Once the bike is on and nearby, the app wakes, connects and shows the turns. Without the bike it stays off. It stops about 3 minutes after the bike is switched off.
+After that, the app wakes and connects by itself once the bike is on and nearby. Side-lane, speed and bump warnings work on every ride. Start navigating in Google Maps to see turns too. Without the bike it stays off. "Disconnect" keeps it off until you open the app or end a Google Maps trip. It stops about 3 minutes after the bike is switched off.
 
 ## Parked test (Bike tab)
 
@@ -42,7 +42,7 @@ Then ride a short, familiar route before relying on it. If the cluster and the r
 | Song names | The music app's own "now playing", read through notification access |
 | Offline routes (Ride tab), and Road view | OpenStreetMap |
 
-Battery: while Google Maps leads and the bike is connected, the app reads the GPS that Maps already keeps on. Streets it has fetched are saved, so reminders start at once on roads you've ridden before.
+Battery: while Google Maps leads, the app reads the GPS that Maps already keeps on. Without directions it keeps GPS on itself, only while the bike is moving and for 2 minutes after. Streets it has fetched are saved, so reminders start at once on roads you've ridden before.
 
 After a ride, the app's private folder has `diary.txt` (what the cluster was told and why) and `maps-raw.txt` (what Maps sent). They never leave the phone.
 

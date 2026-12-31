@@ -3,7 +3,11 @@ package app.copilot.android
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Application
+import android.bluetooth.BluetoothAdapter
+import android.content.BroadcastReceiver
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.hardware.Sensor
 import android.hardware.SensorEvent
@@ -90,10 +94,16 @@ class Copilot(private val app: Context) {
     private var lastFix: Fix? = null
     private var busySince = 0L
     private var metBike = false
-    /** Stops Google Maps from waking the app again until this trip ends or the rider opens the app. */
+    /** Stops the bike from waking the app again until this trip ends or the rider opens the app. */
     private var paused = false
     private var gps: String? = null
     private var gpsAllowed = false
+    /** When the bike last moved. Warnings need GPS on every ride, with or without directions, but not while parked. */
+    private var movedAt = -RIDING_MS
+    private fun riding() = link.state.value == LinkState.READY && now() - movedAt < RIDING_MS
+    /** Times the bike was seen but could not be connected to, for example because Suzuki's app holds it. */
+    private var missed = 0
+    private var missedAt = 0L
 
     // Latest frames waiting to be sent. Only the newest navigation frame matters.
     @Volatile private var navOut: ByteArray? = null
@@ -106,12 +116,19 @@ class Copilot(private val app: Context) {
 
     init {
         scope.launch { store.settings.collect { engine.config = it.engine } }
+        // Switching Bluetooth off ends the watch without telling anyone.
+        app.registerReceiver(object : BroadcastReceiver() {
+            override fun onReceive(c: Context, i: Intent) {
+                if (i.getIntExtra(BluetoothAdapter.EXTRA_STATE, 0) == BluetoothAdapter.STATE_ON) scope.launch { watch.stop(); if (loop?.isActive != true) watchForBike() }
+            }
+        }, IntentFilter(BluetoothAdapter.ACTION_STATE_CHANGED), Context.RECEIVER_NOT_EXPORTED)
         scope.launch {
             link.telemetry.collect { t ->
                 if (t == null) return@collect
                 engine.onTelemetry(t)
                 rideLog.add(t, lastFix?.takeIf { now() - it.timeMs < 10_000 })
                 if (t.speedKmh > 0) {
+                    movedAt = now()
                     labFrame = null
                     if (demo != null) endRide()
                 }
@@ -155,19 +172,20 @@ class Copilot(private val app: Context) {
             useGps(when {
                 !gpsAllowed || demo != null -> null
                 // Google Maps already runs the GPS, so asking for every reading costs next to nothing, and chill reminders need them.
-                engine.route != null || engine.followingMaps && link.state.value == LinkState.READY -> LocationManager.GPS_PROVIDER
+                engine.route != null || engine.followingMaps && link.state.value == LinkState.READY || riding() -> LocationManager.GPS_PROVIDER
                 engine.followingMaps || link.state.value == LinkState.READY -> LocationManager.PASSIVE_PROVIDER
                 else -> null
             })
             val linked = link.state.value == LinkState.READY
-            if (linked) metBike = true
-            keepAwake(guiding && (linked || engine.route != null))
+            if (linked) { metBike = true; missed = 0 }
+            val busy = guiding && (linked || engine.route != null) || riding()
+            keepAwake(busy)
             if (engine.route != null || visible || linked) busySince = t
             // No bike, no service: after this, BikeWatch starts it again if the bike shows up.
             if (t - busySince > if (metBike) IDLE_STOP_MS else NO_BIKE_STOP_MS) { shutDown(); return }
             // Once the arrival message has been shown, the built-in ride is over.
             if (engine.route != null && out.view?.status == NavStatus.ARRIVED && out.nav == null && out.noteLine == null) endRide()
-            delay(if (guiding && (linked || engine.route != null)) 250 else 1_000)
+            delay(if (busy) 250 else 1_000)
         }
     }
 
@@ -221,6 +239,7 @@ class Copilot(private val app: Context) {
         speaker.release()
         gpsAllowed = false
         navOut = null
+        if (!metBike) { missed++; missedAt = now() }
         metBike = false
         _live.update { it.copy(source = Source.NONE, view = null, note = null, route = null) }
         RideService.stop(app)
@@ -327,23 +346,26 @@ class Copilot(private val app: Context) {
         if (loop?.isActive != true) watchForBike()
     }
 
-    /** While Google Maps is navigating, waits for the bike without running anything. */
+    /** Waits for the bike without running anything, with or without directions. */
     private fun watchForBike() {
         val bike = store.settings.value.bikeAddress
-        if (bike != null && !paused && engine.followingMaps) watch.start(bike) else watch.stop()
+        if (bike != null && !paused) watch.start(bike) else watch.stop()
     }
 
     /** Android has just seen the bike. Called from a broadcast, so the service must be started straight away. */
     fun onBikeNear() {
+        // The bike is there but busy: trying again every minute would only drain the battery.
+        if (missed >= 3 && now() - missedAt < BUSY_BIKE_MS) return
         RideService.start(app)
         scope.launch { watch.stop() }
     }
 
-    fun onMapsEnded() = scope.launch { paused = false; engine.onMapsEnded(now()); watch.stop() }
+    fun onMapsEnded() = scope.launch { paused = false; engine.onMapsEnded(now()); if (loop?.isActive != true) watchForBike() }
 
     /** Connects now, because the rider opened the app or chose a bike. */
     fun wakeUp() = scope.launch {
         paused = false
+        missed = 0
         // Even if already running: started from a visible app, the service may also use location.
         if (store.settings.value.bikeAddress != null) RideService.start(app)
     }
@@ -523,6 +545,8 @@ class Copilot(private val app: Context) {
     fun labSend(frame: ByteArray) = scope.launch { if (labBlocked() == null) textOut.addLast(frame) }
 
     private companion object {
+        const val RIDING_MS = 2 * 60_000L
+        const val BUSY_BIKE_MS = 10 * 60_000L
         const val IDLE_STOP_MS = 3 * 60_000L
         const val NO_BIKE_STOP_MS = 60_000L
         const val DEMO_MS = 13.0

@@ -252,7 +252,7 @@ private val needed = arrayOf(Manifest.permission.BLUETOOTH_SCAN, Manifest.permis
         if (!basics) add(Triple("Bluetooth and location", "To reach the bike and warn about lanes and bumps", { ask.launch(needed) }))
         if (basics && !always) add(Triple("Location in your pocket", "Choose “Allow all the time”", { ask.launch(arrayOf(Manifest.permission.ACCESS_BACKGROUND_LOCATION)) }))
         if (!listener) add(Triple("Read Google Maps", "Notification access, for turns and caller names", { ctx.open(Intent(Sys.ACTION_NOTIFICATION_LISTENER_SETTINGS)); Unit }))
-        if (!battery) add(Triple("Run in the background", "So Google Maps can wake the app", { ctx.open(Intent(Sys.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, app)); Unit }))
+        if (!battery) add(Triple("Run in the background", "So the bike can wake the app", { ctx.open(Intent(Sys.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, app)); Unit }))
     }
     if (steps.isEmpty()) return
     Group("Finish setting up", if (!listener) "If Android says “restricted setting”, open App info, tap ⋮, then “Allow restricted settings”." else null) {

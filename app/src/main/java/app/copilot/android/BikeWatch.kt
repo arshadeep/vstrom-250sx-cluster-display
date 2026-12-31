@@ -15,8 +15,8 @@ import android.content.pm.PackageManager
 import android.os.SystemClock
 
 /**
- * Lets Android's Bluetooth watch for the bike while none of this app is running. Used while Google Maps
- * is navigating, so the ride service starts only when the bike is really there, not in a car or on foot.
+ * Lets Android's Bluetooth watch for the bike while none of this app is running, so the ride service
+ * starts only when the bike is really there, not in a car or on foot.
  */
 @SuppressLint("MissingPermission") // Checked in scanner().
 class BikeWatch(private val app: Context) {

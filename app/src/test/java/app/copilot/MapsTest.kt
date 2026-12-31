@@ -363,6 +363,27 @@ class MapsTest {
         assertEquals(listOf("Just slow down a bit."), said(7, 65.0))
     }
 
+    /** The rider wants the warnings on every ride, also on known roads without Google Maps. */
+    @Test fun warnsWithoutDirections() {
+        val lane = org.json.JSONObject("""{"id":1,"tags":{"highway":"living_street"},"geometry":[{"lat":12.0,"lon":77.0},{"lat":12.02,"lon":77.0}]}""")
+        val e = Engine(EngineConfig())
+        e.streets = StreetMap(LatLng(12.005, 77.0), 1_200.0, listOf(lane))
+        // Fast for 5 s, then slow.
+        val r = (0..100).map { q ->
+            val t = q * 250L
+            if (q % 4 == 0) e.onFix(Fix(LatLng(12.001 + q * 1e-5, 77.0), if (q < 20) 10.0 else 3.0, 0.0, 5.0, t))
+            e.tick(t, ten)
+        }
+        assertEquals(listOf(Engine.SAY_SLOW_DOWN), r.flatMap { it.speech })
+        assertEquals(listOf("JUST SLOW", "JUST SLOW", "JUST SLOW", "DOWN A BIT", "DOWN A BIT", "DOWN A BIT"), r.mapNotNull { it.pop() })
+        val from = r.indexOfFirst { it.pop() != null }
+        assertTrue("nothing before", r.take(from).all { it.nav == null })
+        assertEquals("a warning picture, never an arrow", setOf(Frames.NO_ICON), r.mapNotNull { it.nav }.map { it[2].toInt() }.toSet())
+        assertEquals("on screen with the words", '1'.code.toByte(), r[from].nav!![24])
+        assertEquals("closed afterwards", 3, r.count { it.nav?.get(24) == '0'.code.toByte() })
+        assertNull("then left alone", r.last().nav)
+    }
+
     @Test fun remindersAreRecordedAndFitTheRow() {
         assertTrue(app.copilot.android.CLIPS.keys.containsAll(listOf(Engine.SAY_SIDE_LANES, Engine.SAY_SLOW_DOWN, "Bump ahead.", "It's done, bro!")))
         assertTrue((Engine.SIDE_LANES + Engine.SLOW_DOWN).all { it.length <= 12 })

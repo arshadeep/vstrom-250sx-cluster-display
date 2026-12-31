@@ -88,6 +88,8 @@ class Engine(
     /** The note on screen has the cluster to itself, in place of the distances. */
     private var fullScreen = false
     private var callUp = false
+    /** Without directions, a warning keeps a navigation screen up until then, because the words were only seen to show on one. */
+    private var alertUntil: Long? = null
     /** The arrow is taken off the screen while the call display is up. */
     private var arrowOff = false
 
@@ -249,6 +251,12 @@ class Engine(
 
     private fun navFrame(v: NavView?, now: Long, clock: LocalTime, etaText: String?): ByteArray? {
         if (v == null) {
+            alertUntil?.let {
+                // "!" is Suzuki's own warning picture. There is no turn to show, so no arrow.
+                if (now < it) return Frames.nav(Frames.NO_ICON, 0.0, etaText?.let { t -> Frames.ascii(t).padEnd(6) } ?: Frames.eta(clock), 0.0)
+                alertUntil = null
+                endFrames = END_FRAMES
+            }
             if (endFrames <= 0) return null
             endFrames--
             return Frames.navEnd()
@@ -427,6 +435,7 @@ class Engine(
 
     private fun send(n: Note, now: Long): ByteArray? {
         lastTextAt = now
+        if (popup && (n.kind == NoteKind.CHILL || n.kind == NoteKind.BUMP)) alertUntil = now + POPUP_MS
         val line = n.lines[showingLine].take(config.textChars)
         if (n.kind == NoteKind.CALL) return if (config.calls) Frames.call(line, true) else null
         return when (config.textSlot) {

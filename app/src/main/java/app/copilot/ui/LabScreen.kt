@@ -20,6 +20,7 @@ import kotlinx.coroutines.delay
     var countdown by remember { mutableStateOf(false) }
     var big by remember { mutableStateOf<TextSlot?>(null) }
     var bigAsk by remember { mutableStateOf<TextSlot?>(null) }
+    var plain by remember { mutableStateOf(false) }
     var popText by remember { mutableStateOf("SIDE LANES") }
     var label by remember { mutableStateOf<Frames.CallLabel?>(null) }
     var labelAsk by remember { mutableStateOf<Frames.CallLabel?>(null) }
@@ -37,6 +38,14 @@ import kotlinx.coroutines.delay
     LaunchedEffect(big) {
         val how = big ?: return@LaunchedEffect
         val call = how == TextSlot.CALL_SCREEN
+        if (how == TextSlot.POPUP && plain) {
+            // Exactly what a warning sends when no directions are running.
+            c.labShow(Frames.nav(Frames.NO_ICON, 0.0, Frames.eta(java.time.LocalTime.now()), 0.0))
+            for (line in Engine.SIDE_LANES) { repeat(3) { c.labSend(Frames.message(line)); delay(200) }; delay(2_400) }
+            delay(Engine.POPUP_MS - 3_000); c.labShow(null)
+            big = null; plain = false
+            return@LaunchedEffect
+        }
         if (how == TextSlot.POPUP) {
             c.labShow(nav(4, 450.0)); delay(2_000)
             c.labShow(nav(Frames.NO_ICON, 450.0)); repeat(3) { c.labSend(Frames.message(popText)); delay(200) }
@@ -121,6 +130,8 @@ import kotlinx.coroutines.delay
                     onClick = { bigAsk = null; popText = words; big = TextSlot.POPUP }) { if (s.engine.textSlot == TextSlot.POPUP && what == "Side lanes") Text("In use", style = T.label, color = Green) }
                 Line()
             }
+            Cell(if (plain) "Showing…" else "Side lanes, without directions", "“!” with SIDE LANES, then RIDE SLOW, then the screen goes back to normal.", enabled = ready && big == null && label == null, onClick = { bigAsk = null; plain = true; big = TextSlot.POPUP })
+            Line()
             Cell(if (big == TextSlot.BOTH) "Showing…" else "Words in place of the distances", enabled = ready && big == null, onClick = { bigAsk = null; big = TextSlot.BOTH }) { if (s.engine.takeover && (s.engine.textSlot == TextSlot.BOTH || s.engine.textSlot == TextSlot.MESSAGE)) Text("In use", style = T.label, color = Green) }
             Line()
             Cell(if (big == TextSlot.CALL_SCREEN) "Showing…" else "Incoming-call screen", "Writes CALLER above the words and flashes the call lamp.", enabled = ready && big == null, onClick = { bigAsk = null; big = TextSlot.CALL_SCREEN }) { if (s.engine.textSlot == TextSlot.CALL_SCREEN) Text("In use", style = T.label, color = Green) }
