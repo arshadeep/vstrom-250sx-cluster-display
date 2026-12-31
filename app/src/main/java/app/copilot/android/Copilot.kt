@@ -288,8 +288,8 @@ class Copilot(private val app: Context) {
         val at = f.bearing?.let { offset(f.pos, it, 500.0) } ?: f.pos
         streetJob = scope.launch {
             // Streets rarely change, so known ones work at once and without signal.
-            val saved = withContext(Dispatchers.IO) { store.savedStreets(f.pos, 700.0) }
-            val (centre, ways) = saved ?: (at to (MapServices.streetsNear(at) ?: return@launch).also { a -> withContext(Dispatchers.IO) { store.saveStreets(at, a) } })
+            val saved = withContext(Dispatchers.IO) { store.streets.near(f.pos, 700.0) }
+            val (centre, ways) = saved ?: (at to (MapServices.streetsNear(at) ?: return@launch).also { a -> withContext(Dispatchers.IO) { store.streets.save(at, a) } })
             engine.streets = withContext(Dispatchers.Default) { StreetMap(centre, MapServices.PATCH_M.toDouble(), ways.objects()) }
         }
     }

@@ -4,11 +4,10 @@ import android.content.Context
 import android.util.AtomicFile
 import app.copilot.core.EngineConfig
 import app.copilot.core.Frames
-import app.copilot.core.LatLng
 import app.copilot.core.Route
+import app.copilot.core.StreetFiles
 import app.copilot.core.TextSlot
 import app.copilot.core.Turn
-import app.copilot.core.distM
 import java.io.File
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -57,24 +56,7 @@ class Store(context: Context) {
     val rides = File(dir, "rides").apply { mkdirs() }
     val icons = File(dir, "icons").apply { mkdirs() }
 
-    private val streets = File(dir, "streets").apply { mkdirs() }
-
-    /** Patches of streets already fetched, named by their centre. */
-    fun savedStreets(p: LatLng, withinM: Double): Pair<LatLng, JSONArray>? {
-        val (f, c) = streets.listFiles().orEmpty().filter { System.currentTimeMillis() - it.lastModified() < 60L * 86_400_000 }
-            .mapNotNull { f -> f.name.removeSuffix(".json").split('_').mapNotNull { it.toDoubleOrNull() }.takeIf { it.size == 2 }?.let { f to LatLng(it[0], it[1]) } }
-            .minByOrNull { distM(it.second, p) } ?: return null
-        if (distM(c, p) > withinM) return null
-        return runCatching { c to JSONArray(f.readText()) }.getOrElse { f.delete(); null }
-    }
-
-    fun saveStreets(centre: LatLng, ways: JSONArray) {
-        // A failed write only means fetching again next time.
-        runCatching {
-            write(AtomicFile(File(streets, "%.5f_%.5f.json".format(java.util.Locale.ROOT, centre.lat, centre.lon))), ways.toString())
-            streets.listFiles().orEmpty().sortedByDescending { it.lastModified() }.drop(40).forEach { it.delete() }
-        }
-    }
+    val streets = StreetFiles(File(dir, "streets").apply { mkdirs() })
 
     fun diary(line: String) {
         runCatching {
