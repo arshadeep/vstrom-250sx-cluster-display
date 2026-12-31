@@ -134,6 +134,8 @@ class Copilot(private val app: Context) {
     }
 
     private suspend fun run() {
+        // This starts when the bike shows up and ends minutes after it is switched off.
+        engine.newRide(System.currentTimeMillis().toString())
         while (scope.isActive) {
             val t = now()
             val out = engine.tick(t, LocalTime.now())
@@ -305,10 +307,11 @@ class Copilot(private val app: Context) {
 
     private fun markBump(manual: Boolean): Boolean {
         val f = lastFix?.takeIf { now() - it.timeMs < 5_000 } ?: return false
-        engine.memory.record(f.pos, f.bearing ?: return false, bumpRide, manual)
+        val dir = f.bearing ?: return false
+        // The last GPS reading can be a second old, which is 15 m at 55 km/h.
+        engine.recordBump(offset(f.pos, dir, f.speed * (now() - f.timeMs).coerceIn(0, 1_500) / 1000.0), dir, manual)
         return true
     }
-    private val bumpRide = System.currentTimeMillis().toString()
 
     // ---- Google Maps ----
 
@@ -496,6 +499,8 @@ class Copilot(private val app: Context) {
     }
 
     private fun reply(text: String) { speaker.say(text, if (store.settings.value.voice == VoiceMode.OFF) VoiceMode.OFF else VoiceMode.ALWAYS); note(text) }
+    /** Lets the rider hear the voice without riding. */
+    fun hearVoice() = speaker.say(Engine.SAY_SIDE_LANES, VoiceMode.ALWAYS)
     private fun note(text: String) = _live.update { it.copy(message = text) }
     fun clearMessage() = _live.update { it.copy(message = null) }
     fun clearArrived() = _live.update { it.copy(arrived = false) }

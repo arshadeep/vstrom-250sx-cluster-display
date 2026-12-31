@@ -8,7 +8,20 @@ import android.media.AudioManager
 import android.os.Bundle
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
+import app.copilot.R
+import app.copilot.core.Engine
 import java.util.Locale
+
+/** Lines recorded with a natural voice and kept in the app. Anything with a name or number in it uses the phone's own voice. */
+val CLIPS = mapOf(
+    Engine.SAY_SIDE_LANES to R.raw.side_lanes,
+    Engine.SAY_SLOW_DOWN to R.raw.slow_down,
+    "Bump ahead." to R.raw.bump,
+    "It's done, bro!" to R.raw.done,
+    "Rerouting." to R.raw.rerouting,
+    "New route." to R.raw.new_route,
+    "GPS signal lost." to R.raw.gps_lost,
+)
 
 /** Speaks short lines, lowering music for a moment. The speech engine is only loaded when needed. */
 class Speaker(private val context: Context) {
@@ -38,6 +51,7 @@ class Speaker(private val context: Context) {
         if (status != TextToSpeech.SUCCESS) { tts = null; waiting.clear(); return }
         if (t.setLanguage(Locale.forLanguageTag("en-IN")) < 0) t.setLanguage(Locale.ENGLISH)
         t.setAudioAttributes(attributes)
+        CLIPS.forEach { (line, clip) -> t.addSpeech(line, context.packageName, clip) }
         t.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
             override fun onStart(id: String?) {}
             override fun onDone(id: String?) = finished(id)

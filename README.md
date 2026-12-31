@@ -2,7 +2,7 @@
 
 Android app that shows Google Maps turns, and a few extras, on the stock Suzuki V-Strom SX 250 cluster over Bluetooth. Needs Android 13 or newer. Nothing on the bike is modified.
 
-**Tested on one V-Strom SX 250.** On rides, the connection, turn arrow, turn distance and arrival time worked. Chill bro, street names and song names have been seen on the cluster in a parked test. Do the parked test on your own bike before riding with it.
+**Tested on one V-Strom SX 250.** On rides, the connection, turn arrow, turn distance and arrival time worked. A reminder, street names and song names have been seen on the cluster in a parked test. Do the parked test on your own bike before riding with it.
 
 ## Set up
 
@@ -22,7 +22,7 @@ Do this standing still, with the ignition on. It is blocked while the bike moves
 1. **Arrows:** step through the 52 icons and mark each one right or wrong. Photos help: the distance shows the icon number times ten.
 2. **Countdown:** the distance should fall smoothly from 200 m.
 3. **Text:** other places for text, if nothing in the next step reads well. The arrival-time field only draws 5 letters, split by a colon.
-4. **Chill bro, streets and songs:** the words should fill the bottom row under the arrow for about 10 seconds, with no CALLER. For chill bro, "!" replaces the arrow for 3 seconds, unless a turn is within 150 m. If nothing shows, answer No and the incoming-call screen is used instead.
+4. **Reminders, streets and songs:** the words should fill the bottom row under the arrow for about 10 seconds, with no CALLER. For a reminder, "!" replaces the arrow for 3 seconds, unless a turn is within 150 m. If nothing shows, answer No and the incoming-call screen is used instead.
 5. **Word above the call screen:** only for the incoming-call screen, where the cluster writes its own word, such as CALLER.
 6. **Calls:** turn on "Show callers" only if the test call appears and goes away.
 
@@ -35,14 +35,14 @@ Then ride a short, familiar route before relying on it. If the cluster and the r
 | Route, traffic, rerouting, turn distances | Google Maps' navigation notification |
 | Turn direction | Google Maps' arrow picture. If it isn't recognised, no arrow is shown |
 | Speed, fuel bars, odometer, engine temperature | The bike |
-| Lanes and residential streets for CHILL BRO | OpenStreetMap, looked up by rough position |
-| Side roads for CHILL BRO | OpenStreetMap: every road, lane or gap that opens onto the next 300 m. With many, the limit drops: 100 to 80, 80 to 60, 60 to 50, 50 to 40, and 40 or 35 to 30 |
-| Fast roads for CHILL BRO | 100 on an expressway, 80 on it after half a minute or more of slow traffic, 80 on highways. A lower posted limit in OpenStreetMap wins. The app can't tell where bikes are banned |
-| Crowded traffic for CHILL BRO | Your own stop-and-go speed. Google doesn't share live traffic with other apps |
+| Lanes and residential streets for reminders | OpenStreetMap, looked up by rough position |
+| Side lanes for SIDE LANES, RIDE SLOW | OpenStreetMap: every road, lane or gap that opens onto the next 300 m. With many, the limit drops: 100 to 80, 80 to 60, 60 to 50, 50 to 40, and 40 or 35 to 30 |
+| Fast roads for JUST SLOW DOWN A BIT | 100 on an expressway, 80 on it after half a minute or more of slow traffic, 80 on highways. A lower posted limit in OpenStreetMap wins. The app can't tell where bikes are banned |
+| Crowded traffic for JUST SLOW DOWN A BIT | Your own stop-and-go speed. Google doesn't share live traffic with other apps |
 | Song names | The music app's own "now playing", read through notification access |
 | Offline routes (Ride tab), and Road view | OpenStreetMap |
 
-Battery: while Google Maps leads and the bike is connected, the app reads the GPS that Maps already keeps on. Streets it has fetched are saved, so chill reminders start at once on roads you've ridden before.
+Battery: while Google Maps leads and the bike is connected, the app reads the GPS that Maps already keeps on. Streets it has fetched are saved, so reminders start at once on roads you've ridden before.
 
 After a ride, the app's private folder has `diary.txt` (what the cluster was told and why) and `maps-raw.txt` (what Maps sent). They never leave the phone.
 
@@ -65,4 +65,4 @@ Nothing shows until you allow that app in Settings.
 
 Set `JAVA_HOME` to Android Studio's `jbr` folder, then run `./gradlew :app:testDebugUnitTest :app:assembleDebug`.
 
-Frame layouts and Maps text patterns are adapted from [StromX](licenses/StromX-MIT.txt) (MIT). Icon numbers come from the notes in REDLINE, which has no licence, so none of its code is used.
+Frame layouts and Maps text patterns are adapted from [StromX](licenses/StromX-MIT.txt) (MIT). The recorded lines were made with [Kokoro](https://github.com/hexgrad/kokoro) (Apache 2.0). Icon numbers come from the notes in REDLINE, which has no licence, so none of its code is used.

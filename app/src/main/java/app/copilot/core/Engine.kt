@@ -26,7 +26,7 @@ data class EngineConfig(
     /** Give chill reminders and arrival the whole screen for a moment, when no turn is near. */
     val takeover: Boolean = true,
     val badIcons: Set<Int> = emptySet(),
-    /** The word above CHILL BRO on the call display. Real callers always get CALLER. */
+    /** The word above a reminder on the call display. Real callers always get CALLER. */
     val callLabel: Frames.CallLabel = Frames.CallLabel.CALLER,
     val countdownStepM: Int = 10,
     val chill: Boolean = true,
@@ -65,7 +65,7 @@ class Engine(
     var config: EngineConfig,
     val fuel: Fuel = Fuel(),
     val memory: RoadMemory = RoadMemory(),
-    private val rideId: String = "ride",
+    private var rideId: String = "ride",
 ) {
     private var tracker: Tracker? = null
     private val maps = MapsGuide()
@@ -112,6 +112,14 @@ class Engine(
     /** A planned route knows its streets; the side roads come from the map around the rider. */
     private fun plannedStreet(f: Fix, along: Double) = detailed?.streetAt(along)?.let { s -> s.copy(openings = streetNear(f)?.openings ?: 0) }
     fun currentStreet(): Street? = fix?.let { f -> if (tracker != null) tracker?.view(f.timeMs)?.let { plannedStreet(f, it.along) } else streetNear(f) }
+
+    /** Bumps are trusted after two rides, and warned of once a ride, so each ride needs its own [id]. The app itself can keep running for days. */
+    fun newRide(id: String) {
+        rideId = id
+        memory.startRide()
+    }
+
+    fun recordBump(pos: LatLng, bearing: Double, manual: Boolean) = memory.record(pos, bearing, rideId, manual)
 
     fun start(route: Route) {
         setRoute(route)
@@ -255,7 +263,7 @@ class Engine(
             if (config.textSlot == TextSlot.CALL_SCREEN) return if (arrowOff && t < CLEAR_MS) Frames.navEnd() else null
             // Never the blank icon here: this cluster seems to draw it as an exclamation mark.
             else if (on) return if (arrived) Frames.words(Turn.ARRIVE.iconAvoiding(config.badIcons), "ITS", "DONE", "BRO")
-                else Frames.words((v.next?.turn ?: Turn.STRAIGHT).iconAvoiding(config.badIcons), "SLOW", "CHILL", "BRO")
+                else Frames.words((v.next?.turn ?: Turn.STRAIGHT).iconAvoiding(config.badIcons), showing!!.words[0], showing!!.words[1], showing!!.words[2])
         }
         return when (v.status) {
             NavStatus.OFF_ROUTE -> Frames.nav(Frames.NO_ICON, null, eta, v.remaining, Frames.Status.REROUTING)
@@ -272,7 +280,7 @@ class Engine(
             else -> {
                 if (config.pauseArrowForText && showing != null && config.textSlot != TextSlot.ETA_FIELD && config.textSlot != TextSlot.BOTH && now - lineSince < 1_800) return null
                 // As in Suzuki's own speed warning, "!" takes the arrow's place for a moment when the turn is far enough.
-                val warn = popup && showing?.kind == NoteKind.CHILL && arrowOff && !(v.toNext < ARROW_BACK_M)
+                val warn = popup && showing?.kind == NoteKind.CHILL && now - noteSince < TAKEOVER_MS && arrowOff && !(v.toNext < ARROW_BACK_M)
                 val icon = if (warn) Frames.NO_ICON else (v.next?.turn ?: Turn.STRAIGHT).iconAvoiding(config.badIcons)
                 Frames.nav(icon, v.toNext, eta, v.remaining, stepM = config.countdownStepM)
             }
@@ -343,12 +351,9 @@ class Engine(
         if (!config.chill) return
         val street = if (tracker == null) streetNear(f) else if (v?.status == NavStatus.ON_ROUTE) plannedStreet(f, v.along) else null
         val why = chill.update(now, f.speed * 3.6 * Chill.DASH_OVER_GPS, street, canShow, config.mutedStreets) ?: return
-        post(Note(NoteKind.CHILL, listOf("CHILL BRO", "TOO FAST"), listOf("CHILL", "BRO"), now + 3_000))
-        speech += when (why) {
-            Chill.Reason.STREET -> "Too fast for this street. Chill, bro."
-            Chill.Reason.SIDE_ROADS -> "Lots of side roads here. Chill, bro."
-            else -> "Too fast for this traffic. Chill, bro."
-        }
+        val sides = why == Chill.Reason.SIDE_ROADS
+        post(Note(NoteKind.CHILL, if (sides) SIDE_LANES else SLOW_DOWN, if (sides) listOf("SIDE", "LANES", "SLOW") else listOf("JUST", "SLOW", "DOWN"), now + 3_000))
+        speech += if (sides) SAY_SIDE_LANES else SAY_SLOW_DOWN
     }
 
     private fun checkFuel(v: NavView?, now: Long) {
@@ -389,7 +394,7 @@ class Engine(
                     else if (popup && current.kind == NoteKind.ARRIVED) POPUP_MS else if (callUp && fullScreen) 1_000 else if (current.kind == NoteKind.ARRIVED) 2 * TAKEOVER_MS else Long.MAX_VALUE
                 return if (now - lastTextAt >= again) send(current, now) else null
             }
-            if (showingLine < current.lines.lastIndex && !fullScreen && !(popup && current.kind == NoteKind.CHILL)) {
+            if (showingLine < current.lines.lastIndex && !fullScreen) {
                 showingLine++
                 lineSince = now
                 return send(current, now)
@@ -434,6 +439,11 @@ class Engine(
 
     companion object {
         const val ARRIVED_TEXT = "ITS DONE BRO"
+        /** The rider's own words, split because a row has 12 letters. */
+        val SIDE_LANES = listOf("SIDE LANES", "RIDE SLOW")
+        val SLOW_DOWN = listOf("JUST SLOW", "DOWN A BIT")
+        const val SAY_SIDE_LANES = "Side lanes. Ride slow."
+        const val SAY_SLOW_DOWN = "Just slow down a bit."
         const val ARRIVED_MS = 20_000L
         const val TAKEOVER_MS = 3_000L
         /** A turn this far away leaves time to miss the arrow for a moment. */

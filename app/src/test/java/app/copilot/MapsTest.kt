@@ -86,7 +86,7 @@ class MapsTest {
             }
             return notes
         }
-        assertEquals("on its own, the turn is far", listOf("CHILL BRO"), ride(32, way(1, "living_street", 0.0)))
+        assertEquals("on its own, the turn is far", listOf("JUST SLOW"), ride(32, way(1, "living_street", 0.0)))
         assertTrue(ride(20, way(1, "living_street", 0.0)).isEmpty())
         assertTrue("service road beside a highway", ride(60, way(1, "service", 0.00003), way(2, "trunk", 0.0001)).isEmpty())
     }
@@ -189,7 +189,7 @@ class MapsTest {
                 }
                 if (q == 38) e.post(Note(NoteKind.APP, listOf("SOMETHING"), listOf("ELSE"), t + 60_000))
                 val o = e.tick(t, ten)
-                if (o.text(9..14).trim() == "CHILL") { assertEquals("CHILL BRO", o.noteLine); return t - 10_000 }
+                if (o.text(9..14).trim() == "JUST") { assertEquals("JUST SLOW", o.noteLine); return t - 10_000 }
             }
             return null
         }
@@ -209,8 +209,8 @@ class MapsTest {
             }
         }
         val far = ride("800 m · Turn left")
-        val from = far.indexOfFirst { it.noteLine == "CHILL BRO" }
-        fun full(o: Output) = o.nav!!.sliceArray(4..22).toString(Charsets.US_ASCII).let { "SLOW" in it && "CHILL" in it && "BRO" in it }
+        val from = far.indexOfFirst { it.noteLine == "JUST SLOW" }
+        fun full(o: Output) = o.nav!!.sliceArray(4..22).toString(Charsets.US_ASCII).let { "JUST" in it && "SLOW" in it && "DOWN" in it }
         assertEquals("words for 3 s", (from until from + 12).toList(), far.indices.filter { full(far[it]) })
         assertTrue("never the exclamation mark", far.all { it.icon() == 1 })
         assertEquals("the arrow is back after 3 s", 1, far[from + 12].icon())
@@ -235,12 +235,12 @@ class MapsTest {
             val r = ride(title)
             val from = r.indexOfFirst { it.call() != null }; val to = r.indexOfLast { it.call() != null }
             assertEquals(title, listOf('1', '1', '1', '2'), r.mapNotNull { it.call() }.map { it[23].toInt().toChar() })
-            assertEquals("CHILL BRO", r[from].text!!.sliceArray(2..21).toString(Charsets.US_ASCII).trimEnd('\u0000'))
+            assertEquals("JUST SLOW", r[from].text!!.sliceArray(2..21).toString(Charsets.US_ASCII).trimEnd('\u0000'))
             assertEquals("three seconds", 12, to - from)
             assertEquals("$title: navigation is closed, so the arrow goes", hides, r[from].nav?.get(24) == '0'.code.toByte())
             assertTrue("nothing draws over the words", r.subList(from + 2, to + 1).all { it.nav == null })
             assertEquals("the arrow is back", 1, r[to + 1].icon())
-            assertTrue("never in the clock", r.mapNotNull { it.nav }.none { "CHILL" in it.toString(Charsets.US_ASCII) })
+            assertTrue("never in the clock", r.mapNotNull { it.nav }.none { "JUST" in it.toString(Charsets.US_ASCII) })
         }
         assertEquals("the chosen label starts and ends the call", setOf('X'), ride("800 m · Turn left", label = Frames.CallLabel.OTHER).mapNotNull { it.call() }.map { it[22].toInt().toChar() }.toSet())
         val soon = ride("800 m · Turn left", turnSoon = true)
@@ -262,7 +262,7 @@ class MapsTest {
                 e.tick(t, ten)
             }
             assertTrue("never a call", r.none { it.text?.get(1) == '2'.code.toByte() })
-            assertEquals(title, listOf("CHILL BRO", "CHILL BRO", "CHILL BRO"), r.mapNotNull { it.pop() })
+            assertEquals(title, listOf("JUST SLOW", "JUST SLOW", "JUST SLOW", "DOWN A BIT", "DOWN A BIT", "DOWN A BIT"), r.mapNotNull { it.pop() })
             val from = r.indexOfFirst { it.pop() != null }
             assertTrue("navigation goes on, so the distance stays", r.drop(1).all { it.nav != null && it.nav!![24] == '1'.code.toByte() })
             assertEquals("$title: ! for three seconds", if (hides) (from until from + 12).toList() else emptyList<Int>(), r.indices.filter { r[it].nav?.get(2)?.toInt() == 46 })
@@ -359,8 +359,13 @@ class MapsTest {
             return (0..12).flatMap { q -> val t = q * 250L; if (q % 4 == 0) { e.onMapsStep(maps("800 m · Turn left", 2_000.0), t); e.onFix(Fix(p, kmh / 3.6, 0.0, 5.0, t)) }; e.tick(t, ten).speech }
         }
         assertEquals("55 on the dash is fine on a clear road", emptyList<String>(), said(0, 50.0))
-        assertEquals(listOf("Lots of side roads here. Chill, bro."), said(7, 50.0))
-        assertEquals(listOf("Too fast for this street. Chill, bro."), said(7, 65.0))
+        assertEquals(listOf("Side lanes. Ride slow."), said(7, 50.0))
+        assertEquals(listOf("Just slow down a bit."), said(7, 65.0))
+    }
+
+    @Test fun remindersAreRecordedAndFitTheRow() {
+        assertTrue(app.copilot.android.CLIPS.keys.containsAll(listOf(Engine.SAY_SIDE_LANES, Engine.SAY_SLOW_DOWN, "Bump ahead.", "It's done, bro!")))
+        assertTrue((Engine.SIDE_LANES + Engine.SLOW_DOWN).all { it.length <= 12 })
     }
 
     @Test fun mapsArrivalSaysItsDoneBro() {

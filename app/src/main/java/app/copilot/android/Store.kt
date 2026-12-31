@@ -101,8 +101,8 @@ class Store(context: Context) {
                 bikeAddress = o.optString("bike").ifEmpty { null },
                 bikeName = o.optString("bikeName").ifEmpty { null },
                 engine = d.copy(
-                    // "slot" is the old key, where "off" was only a default and not the rider's choice.
-                    textSlot = TextSlot.entries.firstOrNull { it.name == o.optString("text").ifEmpty { o.optString("slot").takeIf { v -> v != "NONE" } } } ?: d.textSlot,
+                    // "text" and "slot" are old keys, where "off" could be set by answering No in the parked test. Only "words" can mean off.
+                    textSlot = TextSlot.entries.firstOrNull { it.name == o.optString("words").ifEmpty { listOf("text", "slot").map(o::optString).firstOrNull { v -> v.isNotEmpty() && v != "NONE" } } } ?: d.textSlot,
                     pauseArrowForText = o.optBoolean("pause"), takeover = o.optBoolean("takeover", true),
                     callLabel = Frames.CallLabel.entries.firstOrNull { it.name == o.optString("callLabel") } ?: d.callLabel, badIcons = icons.filterValues { !it }.keys,
                     chill = o.optBoolean("chill", true), roadNames = o.optBoolean("names", true), bumps = o.optBoolean("bumps", true),
@@ -119,7 +119,7 @@ class Store(context: Context) {
 
     private fun toJson(s: Settings) = JSONObject()
         .put("name", s.name).put("bike", s.bikeAddress ?: "").put("bikeName", s.bikeName ?: "")
-        .put("text", s.engine.textSlot.name).put("pause", s.engine.pauseArrowForText).put("takeover", s.engine.takeover).put("callLabel", s.engine.callLabel.name).put("chill", s.engine.chill).put("names", s.engine.roadNames)
+        .put("words", s.engine.textSlot.name).put("pause", s.engine.pauseArrowForText).put("takeover", s.engine.takeover).put("callLabel", s.engine.callLabel.name).put("chill", s.engine.chill).put("names", s.engine.roadNames)
         .put("bumps", s.engine.bumps).put("fuel", s.engine.fuel).put("songs", s.engine.songs).put("calls", s.engine.calls).put("muted", JSONArray(s.engine.mutedStreets.toList()))
         .put("voice", s.voice.name).put("icons", JSONObject(s.icons.mapKeys { it.key.toString() }))
         .put("learned", JSONObject(s.learned.mapValues { it.value.name })).put("slots", JSONObject(s.slotApps))

@@ -20,7 +20,7 @@ import kotlinx.coroutines.delay
     var countdown by remember { mutableStateOf(false) }
     var big by remember { mutableStateOf<TextSlot?>(null) }
     var bigAsk by remember { mutableStateOf<TextSlot?>(null) }
-    var popText by remember { mutableStateOf("CHILL BRO") }
+    var popText by remember { mutableStateOf("SIDE LANES") }
     var label by remember { mutableStateOf<Frames.CallLabel?>(null) }
     var labelAsk by remember { mutableStateOf<Frames.CallLabel?>(null) }
     var doing by remember { mutableStateOf<String?>(null) }
@@ -40,15 +40,17 @@ import kotlinx.coroutines.delay
         if (how == TextSlot.POPUP) {
             c.labShow(nav(4, 450.0)); delay(2_000)
             c.labShow(nav(Frames.NO_ICON, 450.0)); repeat(3) { c.labSend(Frames.message(popText)); delay(200) }
-            delay(2_400); c.labShow(nav(4, 450.0)); delay(Engine.POPUP_MS - 3_000)
+            delay(2_400); c.labShow(nav(4, 450.0))
+            if (popText == Engine.SIDE_LANES[0]) repeat(3) { c.labSend(Frames.message(Engine.SIDE_LANES[1])); delay(200) }
+            delay(Engine.POPUP_MS - 3_000)
             bigAsk = how; big = null
             return@LaunchedEffect
         }
         try {
             c.labShow(nav(4, 450.0)); delay(2_000)
-            if (call) { c.labHold(); c.labSend(Frames.navEnd()); delay(300); repeat(3) { c.labSend(Frames.call("CHILL BRO", true, s.engine.callLabel)); delay(1_000) } }
+            if (call) { c.labHold(); c.labSend(Frames.navEnd()); delay(300); repeat(3) { c.labSend(Frames.call("SIDE LANES", true, s.engine.callLabel)); delay(1_000) } }
             else {
-                c.labShow(Frames.words(4, "SLOW", "CHILL", "BRO")); delay(3_000)
+                c.labShow(Frames.words(4, "SIDE", "LANES", "SLOW")); delay(3_000)
                 c.labShow(Frames.words(Turn.ARRIVE.icon, "ITS", "DONE", "BRO")); delay(3_000)
             }
         } finally { if (call) c.labEndCall() }
@@ -60,7 +62,7 @@ import kotlinx.coroutines.delay
         try {
             c.labShow(nav(4, 450.0)); delay(1_500)
             c.labHold(); c.labSend(Frames.navEnd()); delay(300)
-            repeat(5) { c.labSend(Frames.call("CHILL BRO", true, l)); delay(1_000) }
+            repeat(5) { c.labSend(Frames.call("SIDE LANES", true, l)); delay(1_000) }
         } finally { c.labSend(Frames.call("", false, l)); c.labEndCall() }
         c.labShow(nav(4, 450.0))
         labelAsk = l; label = null
@@ -98,7 +100,7 @@ import kotlinx.coroutines.delay
                     doing = slot.name
                     when (slot) {
                         TextSlot.BOTH -> { c.labShow(Frames.nav(4, 450.0, "DONE", 5_300.0)); c.labSend(Frames.message(Engine.ARRIVED_TEXT)) }
-                        TextSlot.ETA_FIELD -> c.labShow(Frames.nav(4, 450.0, "CHILL ", 5_300.0))
+                        TextSlot.ETA_FIELD -> c.labShow(Frames.nav(4, 450.0, "SLOW  ", 5_300.0))
                         else -> { c.labShow(nav(4, 450.0)); c.labSend(if (slot == TextSlot.MESSAGE) Frames.message(Engine.ARRIVED_TEXT) else Frames.missedCall(Engine.ARRIVED_TEXT, 1)) }
                     }
                 }) { if (s.engine.textSlot == slot) Text("In use", style = T.label, color = Green) }
@@ -106,17 +108,17 @@ import kotlinx.coroutines.delay
         }
         doing?.let { d ->
             val slot = TextSlot.valueOf(d)
-            Group("Did the cluster show ${when (slot) { TextSlot.ETA_FIELD -> "CHILL"; TextSlot.BOTH -> "DONE or ${Engine.ARRIVED_TEXT}"; else -> Engine.ARRIVED_TEXT }}?") {
+            Group("Did the cluster show ${when (slot) { TextSlot.ETA_FIELD -> "SLOW"; TextSlot.BOTH -> "DONE or ${Engine.ARRIVED_TEXT}"; else -> Engine.ARRIVED_TEXT }}?") {
                 Cell("Yes, readable", onClick = { edit { it.copy(textSlot = slot, pauseArrowForText = false) }; doing = null }); Line()
                 if (slot == TextSlot.MESSAGE || slot == TextSlot.MISSED_CALL) { Cell("Yes, but it vanished at once", onClick = { edit { it.copy(textSlot = slot, pauseArrowForText = true) }; doing = null }); Line() }
-                Cell("No", onClick = { if (s.engine.textSlot == slot) edit { it.copy(textSlot = TextSlot.NONE) }; doing = null })
+                Cell("No", onClick = { if (s.engine.textSlot == slot) edit { it.copy(textSlot = TextSlot.POPUP, pauseArrowForText = false) }; doing = null })
             }
         }
         if (s.engine.textSlot != TextSlot.NONE) Group { Cell("Turn cluster text off", onClick = { edit { it.copy(textSlot = TextSlot.NONE) } }) }
-        Group("4. Chill bro, streets and songs", "Try the first one first. An arrow shows for 2 seconds, then the words.") {
-            for ((what, words) in listOf("Chill bro" to "CHILL BRO", "Street name" to "HARALUR MAIN", "Song name" to "KESARIYA")) {
-                Cell(if (big == TextSlot.POPUP && popText == words) "Showing…" else "$what, under the arrow", if (what == "Chill bro") "CHILL BRO should fill the bottom row for 10 seconds, without CALLER. “!” replaces the arrow for 3 seconds." else null, enabled = ready && big == null && label == null,
-                    onClick = { bigAsk = null; popText = words; big = TextSlot.POPUP }) { if (s.engine.textSlot == TextSlot.POPUP && what == "Chill bro") Text("In use", style = T.label, color = Green) }
+        Group("4. Reminders, streets and songs", "Try the first one first. An arrow shows for 2 seconds, then the words.") {
+            for ((what, words) in listOf("Side lanes" to "SIDE LANES", "Street name" to "HARALUR MAIN", "Song name" to "KESARIYA")) {
+                Cell(if (big == TextSlot.POPUP && popText == words) "Showing…" else "$what, under the arrow", if (what == "Side lanes") "SIDE LANES, then RIDE SLOW, should fill the bottom row, without CALLER. “!” replaces the arrow for 3 seconds." else null, enabled = ready && big == null && label == null,
+                    onClick = { bigAsk = null; popText = words; big = TextSlot.POPUP }) { if (s.engine.textSlot == TextSlot.POPUP && what == "Side lanes") Text("In use", style = T.label, color = Green) }
                 Line()
             }
             Cell(if (big == TextSlot.BOTH) "Showing…" else "Words in place of the distances", enabled = ready && big == null, onClick = { bigAsk = null; big = TextSlot.BOTH }) { if (s.engine.takeover && (s.engine.textSlot == TextSlot.BOTH || s.engine.textSlot == TextSlot.MESSAGE)) Text("In use", style = T.label, color = Green) }
@@ -136,7 +138,7 @@ import kotlinx.coroutines.delay
             }
         }
         labelAsk?.let { l ->
-            Group("Did CHILL BRO show, and go away again?") {
+            Group("Did SIDE LANES show, and go away again?") {
                 Cell("Yes, use this one", onClick = { edit { it.copy(callLabel = l, textSlot = TextSlot.CALL_SCREEN) }; labelAsk = null }); Line()
                 Cell("No, or I prefer another", onClick = { if (s.engine.callLabel == l) edit { it.copy(callLabel = Frames.CallLabel.CALLER) }; labelAsk = null })
             }

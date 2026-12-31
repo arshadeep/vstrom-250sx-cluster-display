@@ -156,6 +156,22 @@ class RideTest {
         assertEquals("repaired road is forgotten", 0, ride("z", false))
     }
 
+    /** From 26 to 30 December 2026 the app stayed running, so eight rides counted as one and old bumps were never warned of. */
+    @Test fun eachRideCountsForBumpsWhileTheAppKeepsRunning() {
+        val e = Engine(EngineConfig(chill = false)); val spot = LatLng(12.0, 77.0)
+        fun ride(n: Int): Int {
+            e.newRide("ride$n")
+            return (-20..20).count { i ->
+                val t = n * 1_000_000L + (i + 20) * 1000L
+                e.onFix(Fix(offset(spot, 0.0, i * 10.0), 10.0, 0.0, 5.0, t))
+                if (i == 0) e.recordBump(spot, 0.0, false)
+                e.tick(t, LocalTime.of(10, 0)).speech.any { it == "Bump ahead." }
+            }
+        }
+        assertEquals("two rides to trust it, then a warning on every ride", listOf(0, 0, 1, 1, 1), (1..5).map(::ride))
+        assertEquals(0, e.memory.bumps.single().misses)
+    }
+
     @Test fun understandsRequests() {
         assertEquals(Request.FindFuel(true, 30.0), Request.parse("Find a fuel stop with food in the next 30 km"))
         assertEquals(Request.FindFuel(false, 10.0), Request.parse("petrol pump within ten kilometres"))
