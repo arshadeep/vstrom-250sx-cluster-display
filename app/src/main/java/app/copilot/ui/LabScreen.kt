@@ -20,6 +20,7 @@ import kotlinx.coroutines.delay
     var countdown by remember { mutableStateOf(false) }
     var big by remember { mutableStateOf<TextSlot?>(null) }
     var bigAsk by remember { mutableStateOf<TextSlot?>(null) }
+    var warn by remember { mutableStateOf(0) }
     var plain by remember { mutableStateOf(false) }
     var popText by remember { mutableStateOf("SIDE LANES") }
     var label by remember { mutableStateOf<Frames.CallLabel?>(null) }
@@ -65,6 +66,14 @@ import kotlinx.coroutines.delay
         } finally { if (call) c.labEndCall() }
         c.labShow(nav(4, 450.0))
         bigAsk = how; big = null
+    }
+    LaunchedEffect(warn) {
+        if (warn == 0) return@LaunchedEffect
+        fun bang(words: String) = Frames.nav(Frames.NO_ICON, 450.0, words.padEnd(6), 5_300.0)
+        c.labShow(nav(4, 450.0)); delay(1_500)
+        if (warn == 1) for (w in listOf("SIDE", "LANES", "SLOW")) { c.labShow(bang(w)); delay(1_250) }
+        else { c.labShow(bang("SLOW")); c.labSend(Frames.message(Engine.INSIST)); delay(3_000); c.labShow(nav(4, 450.0)); delay(Engine.POPUP_MS) }
+        c.labShow(null); warn = 0
     }
     LaunchedEffect(label) {
         val l = label ?: return@LaunchedEffect
@@ -124,7 +133,9 @@ import kotlinx.coroutines.delay
             }
         }
         if (s.engine.textSlot != TextSlot.NONE) Group { Cell("Turn cluster text off", onClick = { edit { it.copy(textSlot = TextSlot.NONE) } }) }
-        Group("4. Reminders, streets and songs", "Try the first one first. An arrow shows for 2 seconds, then the words.") {
+        Group("4. Reminders, streets and songs", "The first two are what a ride uses. The rest are messages, so the bike writes SMS and blinks its lamp.") {
+            Cell(if (warn == 1) "Showing…" else "Warning", "“!” with SIDE, LANES, SLOW where the arrival time stands. No SMS, no lamp.", enabled = ready && big == null && label == null && warn == 0, onClick = { bigAsk = null; warn = 1 }); Line()
+            Cell(if (warn == 2) "Showing…" else "Warning ignored twice", "SLOW DOWN with SMS above it. Count the blinks: the lamp should stop after about 3.", enabled = ready && big == null && label == null && warn == 0, onClick = { bigAsk = null; warn = 2 }); Line()
             for ((what, words) in listOf("Side lanes" to "SIDE LANES", "Street name" to "HARALUR MAIN", "Song name" to "KESARIYA")) {
                 Cell(if (big == TextSlot.POPUP && popText == words) "Showing…" else "$what, under the arrow", if (what == "Side lanes") "SIDE LANES, then RIDE SLOW, should fill the bottom row, without CALLER. “!” replaces the arrow for 3 seconds." else null, enabled = ready && big == null && label == null,
                     onClick = { bigAsk = null; popText = words; big = TextSlot.POPUP }) { if (s.engine.textSlot == TextSlot.POPUP && what == "Side lanes") Text("In use", style = T.label, color = Green) }

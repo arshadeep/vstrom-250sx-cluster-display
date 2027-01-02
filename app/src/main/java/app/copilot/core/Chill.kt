@@ -10,6 +10,12 @@ class Chill {
     private var expressSince: Long? = null
     /** The rider has slowed down since the last reminder, so going fast again is a new event. */
     private var slowed = false
+    /** Warnings in a row without the rider staying under the limit for [HEEDED_MS]. */
+    private var unheeded = 0
+    private var underSince: Long? = null
+    /** The warning just returned comes after [IGNORED] that were ignored, so it may use the lamp. */
+    var insist = false
+        private set
     /** About one speed a second, for judging the traffic. */
     private val speeds = ArrayDeque<Pair<Long, Double>>()
     private val swings = ArrayDeque<Long>()
@@ -37,7 +43,11 @@ class Chill {
         val crowded = crawl != null && !quiet && street?.kind != StreetKind.EXPRESS && street?.kind != StreetKind.MAIN && street?.kind != StreetKind.COUNTRY
         overTrafficSince = since(overTrafficSince, now, kmh, if (crowded) maxOf(30.0, crawl!! * 1.6) else null)
 
-        if (overStreetSince == null && overTrafficSince == null) slowed = true
+        if (overStreetSince == null && overTrafficSince == null) {
+            slowed = true
+            val from = underSince ?: now.also { underSince = it }
+            if (now - from >= HEEDED_MS) unheeded = 0
+        } else underSince = null
 
         val reason = when {
             overStreetSince?.let { now - it >= HOLD_MS } == true -> when {
@@ -53,6 +63,9 @@ class Chill {
         lastShown = now
         slowed = false
         swings.clear()
+        insist = unheeded >= IGNORED
+        // After the lamp, the count starts again, so it never blinks for every warning.
+        unheeded = if (insist) 0 else unheeded + 1
         return reason
     }
 
@@ -91,6 +104,9 @@ class Chill {
         const val BUSY_EXPRESS_KMH = 80
         const val QUIET_MS = 60_000L
         const val AGAIN_MS = 15_000L
+        /** A shorter dip than this is the same bout of speeding, so the warning counts as ignored. */
+        const val HEEDED_MS = 5_000L
+        const val IGNORED = 2
         /** This bike's speedometer over GPS speed, the same on seven rides. Limits mean what the rider reads on the dash. */
         const val DASH_OVER_GPS = 1.1
         private const val WINDOW_MS = 90_000L

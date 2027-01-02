@@ -76,10 +76,10 @@ import kotlinx.coroutines.withContext
     }
     Group("While riding", "To know which street you’re on, slow-down reminders send your rough position to OpenStreetMap servers.") {
         Toggle("Slow-down reminders", s.engine.chill, "When you’re too fast for the road, or for one with many side roads") { v -> edit { it.copy(chill = v) } }; Line()
-        Toggle("Road names", s.engine.roadNames, "Once, well before each turn") { v -> edit { it.copy(roadNames = v) } }; Line()
+        Toggle("Road names", s.engine.roadNames, "Once, well before each turn. The bike writes SMS and blinks its lamp each time") { v -> edit { it.copy(roadNames = v) } }; Line()
         Toggle("Bump warnings", s.engine.bumps, "Potholes and speed breakers you’ve hit before") { v -> edit { it.copy(bumps = v) } }; Line()
         Toggle("Fuel warnings", s.engine.fuel) { v -> edit { it.copy(fuel = v) } }; Line()
-        Toggle("Song names", s.engine.songs, "Once, when a new song starts") { v -> edit { it.copy(songs = v) } }
+        Toggle("Song names", s.engine.songs, "Once, when a new song starts. The bike writes SMS and blinks its lamp each time") { v -> edit { it.copy(songs = v) } }
     }
     Group("Spoken alerts", "Google Maps speaks its own turns.") { VoiceMode.entries.forEachIndexed { i, m -> if (i > 0) Line(); Choice(m.label, s.voice == m) { c.store.edit { it.copy(voice = m) } } }; Line(); Cell("Hear the voice", onClick = { c.hearVoice() }) }
     Group("Google Maps", live.lastMaps?.let { "Last read: $it" }) { Cell("Unknown arrows", "Name any the app didn’t recognise", chevron = true, onClick = { go(Sub.ARROWS) }) }

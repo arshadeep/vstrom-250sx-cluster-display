@@ -262,17 +262,53 @@ class MapsTest {
                 e.tick(t, ten)
             }
             assertTrue("never a call", r.none { it.text?.get(1) == '2'.code.toByte() })
-            assertEquals(title, listOf("JUST SLOW", "JUST SLOW", "JUST SLOW", "DOWN A BIT", "DOWN A BIT", "DOWN A BIT"), r.mapNotNull { it.pop() })
-            val from = r.indexOfFirst { it.pop() != null }
+            assertTrue("$title: no message, so no SMS and no lamp", r.none { it.text != null || it.lamp })
+            val from = r.indexOfFirst { it.noteLine != null }
+            assertEquals(title, listOf("JUST", "SLOW", "DOWN"), r.drop(from).map { it.text(9..14).trim() }.distinct().take(3))
             assertTrue("navigation goes on, so the distance stays", r.drop(1).all { it.nav != null && it.nav!![24] == '1'.code.toByte() })
             assertEquals("$title: ! for three seconds", if (hides) (from until from + 12).toList() else emptyList<Int>(), r.indices.filter { r[it].nav?.get(2)?.toInt() == 46 })
             assertEquals("the arrow is back", 1, r[from + 12].icon())
         }
     }
 
+    /** The rider's rule of 2 January 2027: the lamp is only for a warning ignored twice, and then only briefly. */
+    @Test fun lampOnlyAfterTwoIgnoredWarnings() {
+        val lane = org.json.JSONObject("""{"id":1,"tags":{"highway":"living_street"},"geometry":[{"lat":12.0,"lon":77.0},{"lat":12.02,"lon":77.0}]}""")
+        for (guided in listOf(true, false)) for (heeds in listOf(false, true)) {
+            val e = Engine(EngineConfig())
+            e.streets = StreetMap(LatLng(12.005, 77.0), 1_200.0, listOf(lane))
+            var warnings = 0
+            val lamps = ArrayList<Pair<Int, String>>()
+            for (q in 0..1_600) {
+                val t = q * 250L
+                if (q % 4 == 0) {
+                    if (guided) e.onMapsStep(maps("800 m · Turn left", 2_000.0), t)
+                    e.onFix(Fix(LatLng(12.005, 77.0), if (heeds && q / 4 % 30 >= 15) 3.0 else 10.0, 0.0, 5.0, t))
+                }
+                val o = e.tick(t, ten)
+                warnings += o.speech.count { it == Engine.SAY_SLOW_DOWN }
+                o.pop()?.let { lamps += warnings to it }
+            }
+            assertTrue("$warnings", warnings >= 6)
+            assertEquals("guided=$guided heeds=$heeds: one message on every third ignored warning", if (heeds) emptyList<Pair<Int, String>>() else listOf(3 to "SLOW DOWN", 6 to "SLOW DOWN"), lamps)
+        }
+    }
+
+    /** The rider is fine with the lamp for bumps, 2 January 2027. */
+    @Test fun bumpsUseTheLampOnceAndFuelDoesNot() {
+        for (k in listOf(NoteKind.BUMP, NoteKind.FUEL)) {
+            val e = Engine(EngineConfig())
+            e.onMapsStep(maps("800 m · Turn left", 2_000.0), 0); e.onFix(Fix(LatLng(12.0, 77.0), 8.0, 0.0, 5.0, 0))
+            e.post(Note(k, listOf("LONG WORDS"), listOf("WORD"), 9_000))
+            val r = (1..40).map { e.tick(it * 250L, ten) }
+            assertEquals(if (k == NoteKind.BUMP) listOf("LONG WORDS") else emptyList<String>(), r.mapNotNull { it.pop() })
+            if (k == NoteKind.FUEL) assertEquals("WORD", r[0].text(9..14).trim())
+        }
+    }
+
     @Test fun streetNamePopsUpBeforeTheTurn() {
         fun names(title: String): List<String> {
-            val e = Engine(EngineConfig(chill = false))
+            val e = Engine(EngineConfig(chill = false, roadNames = true))
             return (0..60).flatMap { q ->
                 val t = q * 250L
                 if (q % 4 == 0) { e.onMapsStep(maps(title, 2_000.0), t); e.onFix(Fix(LatLng(12.001, 77.0), 8.0, 0.0, 5.0, t)) }
@@ -375,8 +411,8 @@ class MapsTest {
             e.tick(t, ten)
         }
         assertEquals(listOf(Engine.SAY_SLOW_DOWN), r.flatMap { it.speech })
-        assertEquals(listOf("JUST SLOW", "JUST SLOW", "JUST SLOW", "DOWN A BIT", "DOWN A BIT", "DOWN A BIT"), r.mapNotNull { it.pop() })
-        val from = r.indexOfFirst { it.pop() != null }
+        assertTrue("no message, so no SMS and no lamp", r.none { it.text != null })
+        val from = r.indexOfFirst { it.noteLine != null }
         assertTrue("nothing before", r.take(from).all { it.nav == null })
         assertEquals("a warning picture, never an arrow", setOf(Frames.NO_ICON), r.mapNotNull { it.nav }.map { it[2].toInt() }.toSet())
         assertEquals("on screen with the words", '1'.code.toByte(), r[from].nav!![24])

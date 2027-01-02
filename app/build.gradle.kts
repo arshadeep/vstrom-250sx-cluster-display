@@ -10,8 +10,8 @@ android {
         applicationId = "app.copilot.vstrom"
         minSdk = 33
         targetSdk = 36
-        versionCode = 12
-        versionName = "0.1.11"
+        versionCode = 14
+        versionName = "0.1.13"
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

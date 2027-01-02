@@ -194,7 +194,7 @@ class Copilot(private val app: Context) {
     /** What the cluster was told and why, kept only on this phone, so a ride can be looked into afterwards. */
     private fun diary(o: Output) {
         val street = engine.currentStreet()
-        val key = "${o.view?.status} ${o.view?.next?.turn} street=${street?.kind}/${street?.limitKmh} note=${o.noteLine}"
+        val key = "${o.view?.status} ${o.view?.next?.turn} street=${street?.kind}/${street?.limitKmh} note=${o.noteLine}${if (o.lamp) " lamp" else ""}"
         if (key == diaryLast) return
         diaryLast = key
         store.diary("${LocalTime.now().toString().take(12)} $key kmh=${lastFix?.let { (it.speed * 3.6).toInt() }} to=${o.view?.toNext?.takeIf { it.isFinite() }?.toInt()}")
@@ -212,13 +212,13 @@ class Copilot(private val app: Context) {
             when {
                 nav != null && (!nav.contentEquals(lastNav) || t - navAt >= 900) -> { if (link.send(nav)) { lastNav = nav; navAt = t } }
                 textOut.isNotEmpty() -> textOut.removeFirst().let { f -> if (link.send(f) && f[1] == '5'.code.toByte()) popupAt = now() }
-                t - beatAt >= 1_000 -> { beatAt = t; link.send(heartbeat(t - popupAt in 11_000..15_000)) }
+                t - beatAt >= 1_000 -> { beatAt = t; link.send(heartbeat(t - popupAt in LAMP_MS..15_000)) }
                 else -> delay(60)
             }
         }
     }
 
-    /** [clear] puts out the envelope lamp that a pop-up leaves on. */
+    /** [clear] tells the cluster the message was read, which puts out the envelope and should stop the lamp. */
     private fun heartbeat(clear: Boolean): ByteArray {
         val b = app.getSystemService(BatteryManager::class.java)
         val bars = runCatching { app.getSystemService(TelephonyManager::class.java).signalStrength?.level }.getOrNull() ?: 0
@@ -545,6 +545,8 @@ class Copilot(private val app: Context) {
     fun labSend(frame: ByteArray) = scope.launch { if (labBlocked() == null) textOut.addLast(frame) }
 
     private companion object {
+        /** About three blinks. Not yet seen on the bike: the cluster may keep blinking until the words go. */
+        const val LAMP_MS = 3_000L
         const val RIDING_MS = 2 * 60_000L
         const val BUSY_BIKE_MS = 10 * 60_000L
         const val IDLE_STOP_MS = 3 * 60_000L

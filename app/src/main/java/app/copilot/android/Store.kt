@@ -87,8 +87,9 @@ class Store(context: Context) {
                     textSlot = TextSlot.entries.firstOrNull { it.name == o.optString("words").ifEmpty { listOf("text", "slot").map(o::optString).firstOrNull { v -> v.isNotEmpty() && v != "NONE" } } } ?: d.textSlot,
                     pauseArrowForText = o.optBoolean("pause"), takeover = o.optBoolean("takeover", true),
                     callLabel = Frames.CallLabel.entries.firstOrNull { it.name == o.optString("callLabel") } ?: d.callLabel, badIcons = icons.filterValues { !it }.keys,
-                    chill = o.optBoolean("chill", true), roadNames = o.optBoolean("names", true), bumps = o.optBoolean("bumps", true),
-                    fuel = o.optBoolean("fuel", true), songs = o.optBoolean("songs", true), calls = o.optBoolean("calls"),
+                    // New keys: the old "names" and "songs" were on by default, before it was known that each one blinks the lamp.
+                    chill = o.optBoolean("chill", true), roadNames = o.optBoolean("popNames"), bumps = o.optBoolean("bumps", true),
+                    fuel = o.optBoolean("fuel", true), songs = o.optBoolean("popSongs"), calls = o.optBoolean("calls"),
                     mutedStreets = o.optJSONArray("muted")?.let { a -> List(a.length()) { a.getString(it) }.toSet() }.orEmpty(),
                 ),
                 voice = VoiceMode.entries.firstOrNull { it.name == o.optString("voice") } ?: VoiceMode.HEADSET,
@@ -101,8 +102,8 @@ class Store(context: Context) {
 
     private fun toJson(s: Settings) = JSONObject()
         .put("name", s.name).put("bike", s.bikeAddress ?: "").put("bikeName", s.bikeName ?: "")
-        .put("words", s.engine.textSlot.name).put("pause", s.engine.pauseArrowForText).put("takeover", s.engine.takeover).put("callLabel", s.engine.callLabel.name).put("chill", s.engine.chill).put("names", s.engine.roadNames)
-        .put("bumps", s.engine.bumps).put("fuel", s.engine.fuel).put("songs", s.engine.songs).put("calls", s.engine.calls).put("muted", JSONArray(s.engine.mutedStreets.toList()))
+        .put("words", s.engine.textSlot.name).put("pause", s.engine.pauseArrowForText).put("takeover", s.engine.takeover).put("callLabel", s.engine.callLabel.name).put("chill", s.engine.chill).put("popNames", s.engine.roadNames)
+        .put("bumps", s.engine.bumps).put("fuel", s.engine.fuel).put("popSongs", s.engine.songs).put("calls", s.engine.calls).put("muted", JSONArray(s.engine.mutedStreets.toList()))
         .put("voice", s.voice.name).put("icons", JSONObject(s.icons.mapKeys { it.key.toString() }))
         .put("learned", JSONObject(s.learned.mapValues { it.value.name })).put("slots", JSONObject(s.slotApps))
 }

@@ -22,7 +22,7 @@ Do this standing still, with the ignition on. It is blocked while the bike moves
 1. **Arrows:** step through the 52 icons and mark each one right or wrong. Photos help: the distance shows the icon number times ten.
 2. **Countdown:** the distance should fall smoothly from 200 m.
 3. **Text:** other places for text, if nothing in the next step reads well. The arrival-time field only draws 5 letters, split by a colon.
-4. **Reminders, streets and songs:** the words should fill the bottom row under the arrow for about 10 seconds, with no CALLER. For a reminder, "!" replaces the arrow for 3 seconds, unless a turn is within 150 m. If nothing shows, answer No and the incoming-call screen is used instead.
+4. **Reminders, streets and songs:** a warning is "!" with short words where the arrival time stands, unless a turn is within 150 m, when the arrow stays. A bump warning sends one message, BUMP AHEAD. A slow-down warning ignored twice does too: SLOW DOWN or RIDE SLOW on the bottom row for about 10 seconds. The cluster writes SMS above every message and blinks its lamp, which can't be changed from the phone, so street and song names, which are messages too, are off until you switch them on in Settings. The app asks the cluster to stop the lamp after about 3 blinks. That is not yet confirmed on the bike.
 5. **Word above the call screen:** only for the incoming-call screen, where the cluster writes its own word, such as CALLER.
 6. **Calls:** turn on "Show callers" only if the test call appears and goes away.
 

@@ -7,7 +7,9 @@ enum class TextSlot(val label: String) {
     NONE("Off (arrows and voice only)"),
     /**
      * The default. A message sent while navigating takes the bottom row for about 10 seconds: 12 letters, no CALLER
-     * and no clock colon. The distance to the turn stays above it.
+     * and no clock colon. The distance to the turn stays above it. The cluster adds the word SMS and blinks its lamp
+     * for every message, so slow-down warnings use it only after two were ignored. Until then they are "!" with short
+     * words in the arrival-time field. Bumps always use it: the rider is fine with the lamp for those.
      */
     POPUP("Pop-up under the arrow"),
     BOTH("Message row and arrival-time field"),
@@ -30,11 +32,12 @@ data class EngineConfig(
     val callLabel: Frames.CallLabel = Frames.CallLabel.CALLER,
     val countdownStepM: Int = 10,
     val chill: Boolean = true,
-    val roadNames: Boolean = true,
+    /** Off at first: each name is a message to the cluster, which writes SMS and blinks the lamp. Songs too. */
+    val roadNames: Boolean = false,
     val bumps: Boolean = true,
     val fuel: Boolean = true,
     /** Show the name of each new song. */
-    val songs: Boolean = true,
+    val songs: Boolean = false,
     /** Show callers' names and light the call lamp. Off until a parked test proves it. */
     val calls: Boolean = false,
     val mutedStreets: Set<String> = emptySet(),
@@ -44,7 +47,7 @@ data class EngineConfig(
 enum class NoteKind { BUMP, ARRIVED, CHILL, ROAD_NAME, FUEL, CALL, MESSAGE, APP, SONG }
 
 /** Something short to show. [lines] take turns in the text row, [words] (6 letters at most) in the arrival-time field. */
-data class Note(val kind: NoteKind, val lines: List<String>, val words: List<String>, val expiresAt: Long)
+data class Note(val kind: NoteKind, val lines: List<String>, val words: List<String>, val expiresAt: Long, /** Earlier warnings were ignored. */ val insist: Boolean = false)
 
 class Output(
     /** Navigation frame to send now, or null to leave the cluster as it is. */
@@ -55,6 +58,8 @@ class Output(
     val offRoute: Boolean,
     val view: NavView?,
     val noteLine: String?,
+    /** The note on screen is a message to the cluster, which blinks the lamp. */
+    val lamp: Boolean = false,
 )
 
 /**
@@ -237,7 +242,7 @@ class Engine(
         val inEta = when (config.textSlot) {
             TextSlot.ETA_FIELD, TextSlot.BOTH -> true
             // Hidden under the pop-up. Seen only if this cluster doesn't show it, so a reminder is never lost.
-            TextSlot.POPUP -> now - noteSince >= POPUP_LEAD_MS
+            TextSlot.POPUP -> showing?.let(::quiet) == true || now - noteSince >= POPUP_LEAD_MS
             TextSlot.CALL_SCREEN -> showing?.kind != NoteKind.CHILL && showing?.kind != NoteKind.ARRIVED
             else -> false
         }
@@ -246,7 +251,7 @@ class Engine(
         val nav = if (callEnded && v != null) null else navFrame(v, now, wallClock, eta)
         val said = speech.toList()
         speech.clear()
-        return Output(nav, text, said, own && v?.status == NavStatus.OFF_ROUTE, v, showing?.lines?.getOrNull(showingLine))
+        return Output(nav, text, said, own && v?.status == NavStatus.OFF_ROUTE, v, showing?.lines?.getOrNull(showingLine), popup && showing?.let { !quiet(it) } == true)
     }
 
     private fun navFrame(v: NavView?, now: Long, clock: LocalTime, etaText: String?): ByteArray? {
@@ -296,6 +301,9 @@ class Engine(
     }
 
     private val popup get() = config.textSlot == TextSlot.POPUP
+
+    /** In pop-up mode, notes of the app's own with short words do without the message, and so without SMS and the lamp. */
+    private fun quiet(n: Note) = popup && !n.insist && n.kind != NoteKind.BUMP && n.words.isNotEmpty()
 
     private fun statusChanges(v: NavView, now: Long, own: Boolean) {
         val off = v.status == NavStatus.OFF_ROUTE
@@ -360,7 +368,10 @@ class Engine(
         val street = if (tracker == null) streetNear(f) else if (v?.status == NavStatus.ON_ROUTE) plannedStreet(f, v.along) else null
         val why = chill.update(now, f.speed * 3.6 * Chill.DASH_OVER_GPS, street, canShow, config.mutedStreets) ?: return
         val sides = why == Chill.Reason.SIDE_ROADS
-        post(Note(NoteKind.CHILL, if (sides) SIDE_LANES else SLOW_DOWN, if (sides) listOf("SIDE", "LANES", "SLOW") else listOf("JUST", "SLOW", "DOWN"), now + 3_000))
+        val insist = chill.insist
+        // One message only: a second would start the lamp again.
+        val lines = if (insist && popup) listOf(if (sides) SIDE_LANES[1] else INSIST) else if (sides) SIDE_LANES else SLOW_DOWN
+        post(Note(NoteKind.CHILL, lines, if (sides) listOf("SIDE", "LANES", "SLOW") else listOf("JUST", "SLOW", "DOWN"), now + 3_000, insist))
         speech += if (sides) SAY_SIDE_LANES else SAY_SLOW_DOWN
     }
 
@@ -398,7 +409,8 @@ class Engine(
             if (!(if (current.kind == NoteKind.CHILL) chillAllowed else allowed)) { showing = null; noteEndedAt = now; return null }
             if (now - lineSince < hold) {
                 // Keep the arrival text up; other notes are sent once.
-                val again = if (popup && current.kind != NoteKind.CALL && now - lineSince <= 500) 200 // three times, like Suzuki's app
+                val again = if (popup && (current.insist || current.kind == NoteKind.BUMP)) Long.MAX_VALUE // once, to keep the lamp short
+                    else if (popup && current.kind != NoteKind.CALL && now - lineSince <= 500) 200 // three times, like Suzuki's app
                     else if (popup && current.kind == NoteKind.ARRIVED) POPUP_MS else if (callUp && fullScreen) 1_000 else if (current.kind == NoteKind.ARRIVED) 2 * TAKEOVER_MS else Long.MAX_VALUE
                 return if (now - lastTextAt >= again) send(current, now) else null
             }
@@ -435,9 +447,10 @@ class Engine(
 
     private fun send(n: Note, now: Long): ByteArray? {
         lastTextAt = now
-        if (popup && (n.kind == NoteKind.CHILL || n.kind == NoteKind.BUMP)) alertUntil = now + POPUP_MS
+        if (popup && (n.kind == NoteKind.CHILL || n.kind == NoteKind.BUMP)) alertUntil = now + if (quiet(n)) TAKEOVER_MS else POPUP_MS
         val line = n.lines[showingLine].take(config.textChars)
         if (n.kind == NoteKind.CALL) return if (config.calls) Frames.call(line, true) else null
+        if (quiet(n)) return null
         return when (config.textSlot) {
             TextSlot.POPUP, TextSlot.MESSAGE, TextSlot.BOTH -> Frames.message(line)
             TextSlot.MISSED_CALL -> Frames.missedCall(line, 1)
@@ -451,6 +464,7 @@ class Engine(
         /** The rider's own words, split because a row has 12 letters. */
         val SIDE_LANES = listOf("SIDE LANES", "RIDE SLOW")
         val SLOW_DOWN = listOf("JUST SLOW", "DOWN A BIT")
+        const val INSIST = "SLOW DOWN"
         const val SAY_SIDE_LANES = "Side lanes. Ride slow."
         const val SAY_SLOW_DOWN = "Just slow down a bit."
         const val ARRIVED_MS = 20_000L
